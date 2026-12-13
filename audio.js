@@ -39,6 +39,7 @@ window.Sound = (() => {
       // Через граф, чтобы ползунок громкости работал и на iPhone.
       track = new Audio(trackUrl);
       track.loop = true;
+      track.preload = 'auto';
       trackBus = ctx.createGain();
       ctx.createMediaElementSource(track).connect(trackBus);
       trackBus.connect(ctx.destination);
@@ -146,8 +147,9 @@ window.Sound = (() => {
     else if (!track.paused) track.pause();
   }
   function pump() {
+    if (!ctx || ctx.state !== 'running') return;
     spin();
-    if (track || !ctx || ctx.state !== 'running' || !prefs.music) return;
+    if (track || !prefs.music) return;
     if (nextBar < ctx.currentTime) nextBar = ctx.currentTime + 0.08;
     while (nextBar < ctx.currentTime + 0.5) { bar(nextBar, barNo++); nextBar += BEAT * 3; }
   }
@@ -189,13 +191,14 @@ window.Sound = (() => {
     }).catch(() => { /* без звука игра идёт дальше */ });
   }
 
-  // Браузер разрешает звук только после касания.
-  function wake() {
+  // Внутри Telegram звук часто можно включить сразу, в обычном браузере только после касания:
+  // пробуем при открытии страницы, а касание остаётся запасным путём.
+  function wake(touch) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     if (!ctx) { graph(new AC()); setInterval(pump, 150); }
     if (ctx.state !== 'running' && !document.hidden) ctx.resume().then(pump).catch(() => {});
-    spin();                                   // первый запуск записи обязан идти прямо из касания
+    if (touch || ctx.state === 'running') spin();   // на iPhone первый запуск записи обязан идти прямо из касания
   }
   function play(name, count = 1, delay = 0) {
     wake();
@@ -257,6 +260,7 @@ window.Sound = (() => {
       slider.value = Math.round(prefs.volume * 100);
       icon();
     };
+    wake();                                     // музыка и скачивание стартуют вместе со страницей
     btn.onclick = () => back.classList.add('show');
     back.onclick = e => {
       const sw = e.target.closest('.snd-sw');

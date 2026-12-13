@@ -179,8 +179,8 @@ function paintPartner() {
   $('go').lastElementChild.textContent = partner ? 'для: ' + partner[1] : '';
   $('who').classList.toggle('show', people.length > 1);
   $('go').classList.toggle('has-people', people.length > 1);
-  $('cards').classList.toggle('show', withCards);
-  $('go').classList.toggle('has-cards', withCards);
+  $('cards').classList.add('show');
+  $('go').classList.add('has-cards');
 }
 
 // Нижнее окно с вариантами: [надпись, что сделать, выделить]; extra встаёт над ними.
@@ -440,7 +440,11 @@ function chooseStake() {
   paint();
   sheet('Дурак', 'На что играем? Кто проиграл, тот и должен.', [['Свободная игра', () => play(null)]], box);
 }
-$('cards').onclick = () => needPartner(chooseStake);
+// Одному можно всегда; с другом — когда бот открыл карточный стол (g=1).
+$('cards').onclick = () => sheet('Дурак', withCards ? 'Как играем?' : 'Как играем? Стол на двоих скоро откроется.', [
+  ['Играть одному, с трактирщиком', () => { location.href = 'durak.html?solo=1&from=tavern'; }, true],
+  ...(withCards ? [['Играть с другом', () => needPartner(chooseStake)]] : []),
+]);
 $('cheers').onclick = () => { clearTimeout(window.autoSend); deliver(); };
 
 Sound.mount($('app'));

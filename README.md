@@ -8,3 +8,7 @@
 1. Вырезать бутылку в `img/<id>.png` (macOS): `swiftc -O tools/cut.swift -o /tmp/cut`,
    затем `/tmp/cut trim|center|vision <фото> img/<id>.png` (режимы описаны в файле).
 2. Дописать строку в `drinks.js`.
+
+Музыка таверны: «Medieval city/tavern ambient», DeusLower, Pixabay Content License.
+
+Музыка за карточным столом: «Embers on the Flagstone (60 sec edit)», Kaazoom, Pixabay Content License.

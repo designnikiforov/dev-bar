@@ -1,4 +1,5 @@
-// Музыка и звуки таверны. Всё синтезируется на лету: ни одного аудиофайла и чужих прав.
+// Музыка и звуки таверны. Звуки синтезируются на лету; фоном играет запись, если страница
+// её задала (Sound.mount(el, { track })), иначе своя мелодия на лютне.
 window.Sound = (() => {
   const KEY = 'dolzhok.sound';
   const prefs = { music: true, sfx: true, volume: 0.6 };
@@ -6,6 +7,7 @@ window.Sound = (() => {
   const BEAT = 60 / 84;                       // неспешный трёхдольный вальс
   let ctx, out, musicBus, sfxBus, noise, nextBar = 0, barNo = 0;
   const strings = new Map();
+  let trackUrl = '', trackLevel = 0.6, track = null, trackBus = null;   // запись вместо синтезированной мелодии
 
   const hz = midi => 440 * Math.pow(2, (midi - 69) / 12);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) { /* не страшно */ } };
@@ -31,11 +33,20 @@ window.Sound = (() => {
     noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = noise.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    if (trackUrl && !(context instanceof (window.OfflineAudioContext || Function))) {
+      // Через граф, чтобы ползунок громкости работал и на iPhone.
+      track = new Audio(trackUrl);
+      track.loop = true;
+      trackBus = ctx.createGain();
+      ctx.createMediaElementSource(track).connect(trackBus);
+      trackBus.connect(ctx.destination);
+    }
     levels();
   }
 
   function levels() {
     if (!ctx) return;
+    if (trackBus) trackBus.gain.value = prefs.music ? prefs.volume * trackLevel : 0;
     musicBus.gain.value = prefs.music ? prefs.volume * 0.75 : 0;
     sfxBus.gain.value = prefs.sfx ? 0.9 : 0;
   }
@@ -126,8 +137,15 @@ window.Sound = (() => {
     if (n % 4 === 2 && Math.random() < 0.7) clink(t + Math.random() * BEAT * 3, 0.16, musicBus);
   }
 
+  // Запись включается и выключается вместе с настройкой и видимостью страницы.
+  function spin() {
+    if (!track) return;
+    if (prefs.music && !document.hidden) { if (track.paused) track.play().catch(() => {}); }
+    else if (!track.paused) track.pause();
+  }
   function pump() {
-    if (!ctx || ctx.state !== 'running' || !prefs.music) return;
+    spin();
+    if (track || !ctx || ctx.state !== 'running' || !prefs.music) return;
     if (nextBar < ctx.currentTime) nextBar = ctx.currentTime + 0.08;
     while (nextBar < ctx.currentTime + 0.5) { bar(nextBar, barNo++); nextBar += BEAT * 3; }
   }
@@ -155,6 +173,7 @@ window.Sound = (() => {
     if (!AC) return;
     if (!ctx) { graph(new AC()); setInterval(pump, 150); }
     if (ctx.state !== 'running' && !document.hidden) ctx.resume().then(pump).catch(() => {});
+    spin();                                   // первый запуск записи обязан идти прямо из касания
   }
   function play(name) {
     wake();
@@ -167,7 +186,7 @@ window.Sound = (() => {
     const target = e.target.closest('button, [data-sound]');
     if (target && !target.disabled && target.dataset.sound !== 'none') play(target.dataset.sound || 'tap');
   }, true);
-  document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : wake(); });
+  document.addEventListener('visibilitychange', () => { if (ctx) { spin(); document.hidden ? ctx.suspend() : wake(); } });
 
   // ---- кнопка и панель настроек --------------------------------------------
   const css = `
@@ -184,7 +203,9 @@ window.Sound = (() => {
     .snd-row input{width:55%;accent-color:#ffb81f}
     .snd-ok{width:100%;margin-top:16px;height:48px;border-radius:15px;border:3px solid #7a3f00;background:linear-gradient(#ffe27a,#f59a00);color:#4a2500;font:700 18px var(--ui,serif);cursor:pointer}`;
 
-  function mount(host) {
+  function mount(host, options = {}) {
+    trackUrl = options.track || '';
+    trackLevel = options.level || trackLevel;    // записи сведены с разной громкостью
     const style = document.createElement('style');
     style.textContent = css;
     document.head.appendChild(style);

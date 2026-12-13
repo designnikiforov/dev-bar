@@ -447,7 +447,7 @@ $('cards').onclick = () => sheet('Дурак', withCards ? 'Как играем?
 ]);
 $('cheers').onclick = () => { clearTimeout(window.autoSend); deliver(); };
 
-Sound.mount($('app'));
+Sound.mount($('app'), { track: 'audio/tavern.m4a' });
 // Вывеска покачивается при входе и если её тронуть.
 const swing = () => { const v = $('sign').firstElementChild; v.classList.remove('swing'); void v.getBoundingClientRect(); v.classList.add('swing'); };
 $('sign').addEventListener('click', swing);

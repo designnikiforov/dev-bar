@@ -401,7 +401,7 @@ function playFriend() {
 fit();
 window.addEventListener('resize', () => { fit(); render(); });
 if (inTelegram && tg.onEvent) tg.onEvent('viewportChanged', () => { fit(); render(); });
-Sound.mount($('app'));
+Sound.mount($('app'), { track: 'audio/durak.m4a', level: 0.22 });
 // Ждём шрифт, чтобы размеры посчитались по настоящей раскладке.
 document.fonts.ready.then(() => (solo ? playSolo : playFriend)());
 </script>

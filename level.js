@@ -197,5 +197,5 @@ window.Level = (() => {
   }
 
   load();
-  return { badge, record, load, wear, rank, share, back: () => ART[worn().id], onChange: fn => listeners.push(fn) };
+  return { badge, record, load, wear, rank, share, xp: () => state.xp, back: () => ART[worn().id], onChange: fn => listeners.push(fn) };
 })();

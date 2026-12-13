@@ -178,7 +178,7 @@
 <script src="typo.js"></script>
 <script src="drinks.js"></script>
 <script src="audio.js?v=4"></script>
-<script src="level.js?v=2"></script>
+<script src="level.js?v=3"></script>
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
 const inTelegram = !!tg && tg.platform !== 'unknown';
@@ -532,7 +532,7 @@ function openTable() {
   frame.id = 'table-frame';
   frame.title = 'Дурак';
   frame.allow = 'autoplay';
-  frame.src = 'durak.html?v=2&solo=1&from=tavern&embed=1&sb=' + inset;
+  frame.src = 'durak.html?v=3&solo=1&from=tavern&embed=1&sb=' + inset;
 }
 window.closeTable = () => { const frame = $('table-frame'); if (frame) frame.remove(); Sound.scene('tavern'); Level.load(); };
 // ---- долговая тетрадь: что именно должны и кто кому ----------------------------

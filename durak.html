@@ -17,7 +17,11 @@
   #app::before { content:""; position:absolute; inset:0; background:rgba(14,8,3,.45); }
   #top { position:relative; height:112px; flex:none; }
   #plate { position:absolute; left:50%; top:10px; transform:translateX(-50%); max-width:calc(100% - 116px); display:flex; align-items:center; gap:7px; padding:6px 14px; white-space:nowrap; overflow:hidden; border-radius:11px; font-size:15px; background:linear-gradient(#8a5424, #4c2809); border:2.5px solid #2a1507; box-shadow:inset 0 0 0 1.5px #d9a24a, 0 4px 10px rgba(0,0,0,.5); }
-  #plate span { overflow:hidden; text-overflow:ellipsis; }
+  #plate div { min-width:0; text-align:center; line-height:1.15; }
+  #plate span, #plate small { display:block; overflow:hidden; text-overflow:ellipsis; }
+  #plate small { font-size:11px; color:#ffd24a; }
+  #plate small:empty { display:none; }
+  #plate.ranked { top:6px; padding-top:3px; padding-bottom:3px; }
   #dot { flex:none; width:9px; height:9px; border-radius:50%; background:#6b5640; }
   #dot.on { background:#6fd04a; box-shadow:0 0 6px #6fd04a; }
   #fan { position:absolute; left:0; right:0; top:50px; height:56px; }
@@ -74,7 +78,7 @@
 <div id="app">
   <button class="round" id="exit" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffe7b0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div id="top">
-    <div id="plate"><i id="dot"></i><span id="who">…</span></div>
+    <div id="plate"><i id="dot"></i><div><span id="who">…</span><small id="rank"></small></div></div>
     <div id="fan"></div>
   </div>
   <div id="table">
@@ -90,7 +94,7 @@
 <script src="typo.js"></script>
 <script src="drinks.js"></script>
 <script src="audio.js?v=4"></script>
-<script src="level.js?v=2"></script>
+<script src="level.js?v=3"></script>
 <script src="solo.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -205,6 +209,10 @@ function render(theirs) {
   if (selected && !s.playable.includes(selected)) selected = null;
   $('who').textContent = s.opponent;
   $('dot').className = s.opponentHere ? 'on' : '';
+  // Уровень соперника есть только за столом вдвоём; у трактирщика его нет.
+  const theirRank = s.opponentXp == null ? null : Level.rank(s.opponentXp);
+  $('rank').textContent = theirRank ? 'ур.\u00a0' + theirRank.level + ' · ' + theirRank.title : '';
+  $('plate').classList.toggle('ranked', !!theirRank);
   drawFan(s.opponentCards - oppWaiting);
 
   // Ставка.
@@ -348,8 +356,9 @@ function drawGain(over, data) {
   el('b', '', box).textContent = '+' + data.gain + ' опыта';
   el('small', '', box).textContent = data.parts.map(([name, xp]) => name + ' +' + xp).join(' · ');
   const bar = el('i', '', el('div', 'lvl-bar', box));
-  bar.style.width = (data.up ? 0 : Level.share(data.was, r)) + '%';
+  bar.style.width = (data.shown ? Level.share(data.xp, r) : data.up ? 0 : Level.share(data.was, r)) + '%';
   requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = Level.share(data.xp, r) + '%'; }));
+  data.shown = true;
   el('small', '', box).textContent = 'Уровень ' + r.level + ' · до следующего ' + (r.to - data.xp);
   if (data.unlocked) {
     const wear = el('button', '', box);
@@ -520,10 +529,16 @@ function playFriend() {
   const devPage = ['localhost', '127.0.0.1'].includes(location.hostname);
   const auth = (tg && tg.initData) || (devPage ? params.get('auth') : '') || '';
   const url = (isLocal && location.protocol === 'http:' ? 'ws://' : 'wss://') + host + '/ws';
-  let socket, wait = 1000, refused = false;
+  let socket, wait = 1000, refused = false, told = null;
+  // Свой уровень сообщаем при входе за стол и всякий раз, когда он меняется.
+  Level.onChange(() => {
+    if (!socket || socket.readyState !== WebSocket.OPEN || Level.xp() === told) return;
+    told = Level.xp();
+    socket.send(JSON.stringify({ type: 'level', xp: told }));
+  });
   const connect = () => {
     socket = new WebSocket(url);
-    socket.onopen = () => socket.send(JSON.stringify({ type: 'join', room, auth }));
+    socket.onopen = () => { told = Level.xp(); socket.send(JSON.stringify({ type: 'join', room, auth, xp: told })); };
     socket.onmessage = e => {
       const data = JSON.parse(e.data);
       if (data.type === 'state') { wait = 1000; update(data); }

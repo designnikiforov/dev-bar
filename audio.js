@@ -174,15 +174,15 @@ window.Sound = (() => {
     .snd-btn{position:absolute;top:10px;right:10px;z-index:6;width:38px;height:38px;border-radius:50%;border:1.5px solid #d9a24a;background:rgba(40,20,6,.85);color:#ffe7b0;display:flex;align-items:center;justify-content:center;cursor:pointer}
     .snd-back{position:absolute;inset:0;z-index:30;display:none;align-items:flex-end;background:rgba(10,6,3,.55)}
     .snd-back.show{display:flex}
-    .snd-sheet{width:100%;padding:18px 20px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:linear-gradient(#4a2c12,#2a1808);border-top:3px solid #d9a24a;color:#ffe7b0;font:700 16px Philosopher,serif}
-    .snd-sheet h2{font:700 21px Philosopher,serif;text-align:center;margin-bottom:8px}
+    .snd-sheet{width:100%;padding:18px 20px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:linear-gradient(#4a2c12,#2a1808);border-top:3px solid #d9a24a;color:#ffe7b0;font:700 16px var(--ui,serif)}
+    .snd-sheet h2{font:700 21px var(--ui,serif);text-align:center;margin-bottom:8px}
     .snd-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(217,162,74,.25)}
     .snd-sw{width:54px;height:30px;border-radius:16px;border:0;background:#1b0f05;position:relative;cursor:pointer}
     .snd-sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#8b765c;transition:left .15s}
     .snd-sw[aria-checked=true]{background:#f5a300}
     .snd-sw[aria-checked=true]::after{left:27px;background:#fff6dc}
     .snd-row input{width:55%;accent-color:#ffb81f}
-    .snd-ok{width:100%;margin-top:16px;height:48px;border-radius:15px;border:3px solid #7a3f00;background:linear-gradient(#ffe27a,#f59a00);color:#4a2500;font:700 18px Philosopher,serif;cursor:pointer}`;
+    .snd-ok{width:100%;margin-top:16px;height:48px;border-radius:15px;border:3px solid #7a3f00;background:linear-gradient(#ffe27a,#f59a00);color:#4a2500;font:700 18px var(--ui,serif);cursor:pointer}`;
 
   function mount(host) {
     const style = document.createElement('style');

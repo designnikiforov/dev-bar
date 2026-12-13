@@ -24,7 +24,7 @@
   .sign svg.swing { animation:swing 1.6s ease-out; }
   @keyframes swing { 0% { transform:rotate(0); } 18% { transform:rotate(3.2deg); } 40% { transform:rotate(-2.4deg); } 62% { transform:rotate(1.4deg); } 82% { transform:rotate(-.6deg); } 100% { transform:rotate(0); } }
   .tabs { position:absolute; left:8px; right:8px; display:flex; gap:5px; z-index:2; }
-  .tabs button { flex:1 1 auto; height:34px; font:700 13.5px var(--ui); letter-spacing:.3px; color:#ffe7b0; background:rgba(40,20,6,.82); border:1.5px solid rgba(217,162,74,.65); border-radius:10px; }
+  .tabs button { flex:1 1 auto; height:34px; font:700 clamp(11.5px, 3.4vw, 13.5px) var(--ui); white-space:nowrap; color:#ffe7b0; background:rgba(40,20,6,.82); border:1.5px solid rgba(217,162,74,.65); border-radius:10px; }
   .tabs button.on { color:#3a2200; background:linear-gradient(#ffe27a, #ffb81f); border-color:#7a3f00; box-shadow:0 3px 0 #7a3f00; }
   .dots { position:absolute; left:0; right:0; display:flex; justify-content:center; gap:7px; }
   .dots i { width:7px; height:7px; border-radius:50%; background:rgba(60,30,10,.45); }
@@ -41,7 +41,8 @@
   .tag { position:absolute; left:50%; transform:translateX(-50%) rotate(-1.5deg); max-width:100%; white-space:nowrap; text-align:center; font:700 11.5px/1.15 var(--ui); color:#4a2a0e; background:#f6e2b3; border:1.5px solid #7a4a1f; border-radius:4px; padding:2px 6px; box-shadow:0 3px 6px rgba(0,0,0,.45); }
   .tag small { display:block; font-size:9.5px; font-weight:500; opacity:.75; }
   .item.on .tag { background:linear-gradient(#ffe27a, #ffb81f); }
-  .counter { position:absolute; left:50%; transform:translateX(-50%); transform-origin:50% 100%; }
+  .counter { position:absolute; left:50%; transform:translateX(-50%); display:flex; align-items:flex-end; gap:6px; }
+  .counter img { transform-origin:50% 100%; }
   .counter img { filter:brightness(1.25) saturate(1.08) drop-shadow(0 0 14px rgba(255,190,60,.7)) drop-shadow(0 8px 6px rgba(0,0,0,.5)); }
   .hint { position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:13px; color:#ffe7b0; text-shadow:0 2px 5px #000; }
   .stat { position:absolute; width:96px; height:66px; border-radius:14px; background:linear-gradient(#8a5424, #5a3010 55%, #3d1f08); border:2.5px solid #2a1507; box-shadow:inset 0 0 0 2px #d9a24a, inset 0 3px 0 3px rgba(255,235,180,.18), 0 5px 0 #2a1507, 0 9px 14px rgba(0,0,0,.45); }
@@ -73,10 +74,14 @@
   .pick-sheet button.plain { background:transparent; color:#ffe7b0; border-color:rgba(217,162,74,.5); font-weight:500; }
   .pick-sheet button:disabled { opacity:.5; }
   .stat { cursor:pointer; }
+  .stat .pretzel, .stat.snack .mug { display:none; }
+  .stat.snack .pretzel, .stat.both .mug { display:block; }
+  .stat.both .mug { margin-left:-32px; }
+  .stat.both .pretzel { margin-left:-2px; }
   .debts .list { max-height:44vh; overflow-y:auto; text-align:left; }
   .debts h3 { font:700 14px var(--ui); letter-spacing:.5px; margin:10px 0 0; color:#ffd24a; }
   .pick-sheet .debt { display:flex; align-items:center; gap:11px; width:100%; margin-top:7px; padding:7px 11px; border-radius:12px; border:1.5px solid rgba(217,162,74,.35); background:rgba(246,226,179,.1); color:#ffe7b0; text-align:left; }
-  .debt img { height:46px; width:30px; object-fit:contain; flex:none; }
+  .debt img { height:46px; width:44px; object-fit:contain; flex:none; }
   .debt span { flex:1; min-width:0; }
   .debt b { display:block; font:700 14px/1.2 var(--ui); }
   .debt small { display:block; font-size:12px; opacity:.7; font-weight:400; }
@@ -86,11 +91,11 @@
   .debt[aria-pressed=true] i::after { content:"✓"; color:#fff; }
   .debts > button.on { margin-top:12px; }
   .pick-sheet .cats { display:flex; gap:5px; margin-top:4px; }
-  .pick-sheet .cats button { flex:1 1 auto; width:auto; margin:0; padding:8px 4px; font:700 13.5px var(--ui); color:#ffe7b0; background:rgba(0,0,0,.3); border:1.5px solid rgba(217,162,74,.6); border-radius:10px; }
+  .pick-sheet .cats button { flex:1 1 auto; width:auto; margin:0; padding:8px 2px; font:700 clamp(11px, 3.1vw, 13.5px) var(--ui); white-space:nowrap; color:#ffe7b0; background:rgba(0,0,0,.3); border:1.5px solid rgba(217,162,74,.6); border-radius:10px; }
   .pick-sheet .cats button.sel { color:#3a2200; background:linear-gradient(#ffe27a, #ffb81f); border-color:#7a3f00; }
   .pick-sheet .tiles { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); grid-auto-rows:112px; gap:7px; align-content:start; height:min(232px, 32vh); overflow-y:auto; margin-top:10px; padding:2px; }
   .pick-sheet .tiles button { display:flex; flex-direction:column; align-items:center; margin:0; padding:6px 2px 4px; font:700 11px/1.15 var(--ui); color:#ffe7b0; background:rgba(246,226,179,.1); border:1.5px solid rgba(217,162,74,.35); border-radius:12px; }
-  .pick-sheet .tiles img { height:64px; margin-bottom:5px; }
+  .pick-sheet .tiles img { height:64px; max-width:100%; object-fit:contain; margin-bottom:5px; }
   .pick-sheet .tiles small { font:700 9.5px var(--ui); opacity:.7; }
   .pick-sheet .tiles button.sel { background:rgba(255,200,60,.28); border-color:#ffd24a; box-shadow:0 0 10px rgba(255,190,40,.7); }
   .win { position:absolute; inset:0; display:none; overflow:hidden; z-index:10; background:radial-gradient(circle at 50% 40%, #8a5a18, #2a1606 62%, #140a02); }
@@ -99,7 +104,9 @@
   .conf { position:absolute; top:-20px; border-radius:2px; animation:fall linear infinite; }
   .rib { position:absolute; top:6%; left:22px; right:22px; text-align:center; font:700 28px/1.15 var(--ui); color:#3a2200; background:linear-gradient(#ffe27a, #ffb81f); border-radius:14px; padding:12px 6px; border:3px solid #7a3f00; box-shadow:0 6px 0 #7a3f00; transform:rotate(-2deg); animation:drop .45s cubic-bezier(.3,1.6,.5,1) both; }
   .hero { position:absolute; top:22%; left:0; right:0; height:40%; display:flex; justify-content:center; }
-  .hero img { height:100%; filter:brightness(1.3) drop-shadow(0 0 26px #ffc14d) drop-shadow(0 14px 12px rgba(0,0,0,.5)); animation:rise .55s cubic-bezier(.3,1.5,.5,1) both; }
+  .hero img { height:100%; max-width:84%; object-fit:contain; filter:brightness(1.3) drop-shadow(0 0 26px #ffc14d) drop-shadow(0 14px 12px rgba(0,0,0,.5)); animation:rise .55s cubic-bezier(.3,1.5,.5,1) both; }
+  .hero img.pair { max-width:52%; }
+  .hero img.pair.snack { height:52%; align-self:flex-end; margin-left:-4%; }
   .plus { position:absolute; top:24%; right:9%; width:70px; height:70px; border-radius:50%; background:#e2452f; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:800; border:4px solid #fff; animation:drop .4s .35s cubic-bezier(.3,1.8,.5,1) both; }
   .info { position:absolute; left:26px; right:26px; bottom:102px; text-align:center; }
   .info strong { display:block; font-size:20px; }
@@ -138,10 +145,10 @@
   <div class="tabs" id="tabs"></div>
   <div class="dots" id="dots"></div>
   <div class="pages" id="pages"></div>
-  <div class="hint" id="hint">выбери бутылку</div>
+  <div class="hint" id="hint">выбери угощение</div>
   <div class="counter" id="counter"></div>
-  <div class="stat" id="owe" role="button" tabindex="0" data-sound="clink"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#2a1507" stroke-width="7"/><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#f3d488" stroke-width="3"/><path d="M8 13h20v21a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="#ffb31f" stroke="#2a1507" stroke-width="2.6"/><path d="M13 18v14M18 18v14M23 18v14" stroke="#e48a00" stroke-width="2" stroke-linecap="round"/><path d="M8 15c-4-1-4-8 2-8 1-5 9-6 11-2 4-3 10 0 8 4 3 2 2 7-2 6-2 3-6 2-7 0-2 3-7 3-8 0-1 2-4 2-4 0z" fill="#fffaf0" stroke="#2a1507" stroke-width="2.4" stroke-linejoin="round"/></svg><b></b><span>ЗА ТОБОЙ</span></div>
-  <div class="stat" id="due" role="button" tabindex="0" data-sound="clink"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#2a1507" stroke-width="7"/><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#f3d488" stroke-width="3"/><path d="M8 13h20v21a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="#ffb31f" stroke="#2a1507" stroke-width="2.6"/><path d="M13 18v14M18 18v14M23 18v14" stroke="#e48a00" stroke-width="2" stroke-linecap="round"/><path d="M8 15c-4-1-4-8 2-8 1-5 9-6 11-2 4-3 10 0 8 4 3 2 2 7-2 6-2 3-6 2-7 0-2 3-7 3-8 0-1 2-4 2-4 0z" fill="#fffaf0" stroke="#2a1507" stroke-width="2.4" stroke-linejoin="round"/></svg><b></b><span>ТЕБЕ ДОЛЖНЫ</span></div>
+  <div class="stat" id="owe" role="button" tabindex="0" data-sound="clink"><svg class="pretzel" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M20 33C10 31 4 25 4 17C4 11 8 8 13 9C20 10 23 19 28 29M20 33C30 31 36 25 36 17C36 11 32 8 27 9C20 10 17 19 12 29" stroke="#2a1507" stroke-width="9"/><path d="M20 33C10 31 4 25 4 17C4 11 8 8 13 9C20 10 23 19 28 29M20 33C30 31 36 25 36 17C36 11 32 8 27 9C20 10 17 19 12 29" stroke="#e59a2e" stroke-width="5"/></g><g fill="#fff6dc"><circle cx="8" cy="15" r="1.3"/><circle cx="13" cy="10" r="1.2"/><circle cx="32" cy="15" r="1.3"/><circle cx="27" cy="10" r="1.2"/><circle cx="20" cy="33" r="1.3"/></g></svg><svg class="mug" viewBox="0 0 40 40" aria-hidden="true"><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#2a1507" stroke-width="7"/><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#f3d488" stroke-width="3"/><path d="M8 13h20v21a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="#ffb31f" stroke="#2a1507" stroke-width="2.6"/><path d="M13 18v14M18 18v14M23 18v14" stroke="#e48a00" stroke-width="2" stroke-linecap="round"/><path d="M8 15c-4-1-4-8 2-8 1-5 9-6 11-2 4-3 10 0 8 4 3 2 2 7-2 6-2 3-6 2-7 0-2 3-7 3-8 0-1 2-4 2-4 0z" fill="#fffaf0" stroke="#2a1507" stroke-width="2.4" stroke-linejoin="round"/></svg><b></b><span>ЗА ТОБОЙ</span></div>
+  <div class="stat" id="due" role="button" tabindex="0" data-sound="clink"><svg class="pretzel" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M20 33C10 31 4 25 4 17C4 11 8 8 13 9C20 10 23 19 28 29M20 33C30 31 36 25 36 17C36 11 32 8 27 9C20 10 17 19 12 29" stroke="#2a1507" stroke-width="9"/><path d="M20 33C10 31 4 25 4 17C4 11 8 8 13 9C20 10 23 19 28 29M20 33C30 31 36 25 36 17C36 11 32 8 27 9C20 10 17 19 12 29" stroke="#e59a2e" stroke-width="5"/></g><g fill="#fff6dc"><circle cx="8" cy="15" r="1.3"/><circle cx="13" cy="10" r="1.2"/><circle cx="32" cy="15" r="1.3"/><circle cx="27" cy="10" r="1.2"/><circle cx="20" cy="33" r="1.3"/></g></svg><svg class="mug" viewBox="0 0 40 40" aria-hidden="true"><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#2a1507" stroke-width="7"/><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#f3d488" stroke-width="3"/><path d="M8 13h20v21a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="#ffb31f" stroke="#2a1507" stroke-width="2.6"/><path d="M13 18v14M18 18v14M23 18v14" stroke="#e48a00" stroke-width="2" stroke-linecap="round"/><path d="M8 15c-4-1-4-8 2-8 1-5 9-6 11-2 4-3 10 0 8 4 3 2 2 7-2 6-2 3-6 2-7 0-2 3-7 3-8 0-1 2-4 2-4 0z" fill="#fffaf0" stroke="#2a1507" stroke-width="2.4" stroke-linejoin="round"/></svg><b></b><span>ТЕБЕ ДОЛЖНЫ</span></div>
   <button class="side" id="who" aria-label="Кому проставляться"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.2a6.5 6.5 0 0 1 3 5.8"/></svg></button>
   <button class="gold" id="go" data-sound="pop" disabled>ПРОСТАВИТЬСЯ<small></small></button>
   <button class="side" id="cards" aria-label="Сыграть в дурака"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="10" height="15" rx="2" transform="rotate(-12 8 12.5)"/><rect x="11" y="4" width="10" height="15" rx="2" transform="rotate(10 16 11.5)" fill="#45260c"/><path d="M16.4 8.6c1.5 1.4 2.4 2.3 2.2 3.4-.2.9-1.3 1.1-2 .6l.3 1.7h-1.6l.6-1.7c-.8.4-1.800 0-1.9-.9-.1-1.1 1-1.9 2.4-3.1z" fill="currentColor" stroke="none"/></svg></button>
@@ -177,7 +184,13 @@ const $ = id => document.getElementById(id);
 const el = (tag, cls, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; };
 const q = new URLSearchParams(location.search);
 const num = k => Math.max(0, parseInt(q.get(k), 10) || 0);
-let total = num('t'), owe = num('o'), due = num('m'), chosen = null, sending = false, page = 0, geo;
+let total = num('t'), owe = num('o'), due = num('m'), sending = false, page = 0, geo;
+// На стойке могут стоять сразу напиток и закуска.
+const picked = { drink: null, snack: null };
+const kindOf = item => item.id.startsWith('snack-') ? 'snack' : 'drink';
+const chosenItems = () => [picked.drink, picked.snack].filter(Boolean);
+const isChosen = item => picked[kindOf(item)] === item;
+const fullName = item => (item.name + ' ' + item.size).trim();
 
 // Кому проставляться. Имена приходят от бота после «#»: эта часть ссылки не уходит ни на какой сервер.
 const fromHash = key => { const m = location.hash.match(new RegExp('(?:^#|[&?])' + key + '=([^&?]*)')); return m ? decodeURIComponent(m[1]) : ''; };
@@ -227,7 +240,8 @@ const needPartner = then => (people.length > 1 && !partner ? choosePartner(then)
 // По 6 бутылок на страницу: две полки по три места.
 const pages = [];
 window.BAR.forEach((cat, c) => {
-  for (let i = 0; i < cat.items.length; i += 6) pages.push({ c, items: cat.items.slice(i, i + 6) });
+  const size = cat.items.length % 6 === 1 ? 4 : 6;      // чтобы на странице не остался один предмет
+  for (let i = 0; i < cat.items.length; i += size) pages.push({ c, items: cat.items.slice(i, i + size) });
 });
 
 function plural(n, one, few, many) {
@@ -238,8 +252,13 @@ function plural(n, one, few, many) {
 const RANKS = [[0, 'Новенький'], [1, 'Приятель'], [5, 'Собутыльник'], [10, 'Бармен'], [20, 'Пивной барон']];
 
 function stats() {
-  $('owe').querySelector('b').textContent = owe;
-  $('due').querySelector('b').textContent = due;
+  [['owe', owe, 'o'], ['due', due, 'd']].forEach(([id, count, side]) => {
+    const box = $(id), kinds = new Set(((debts && debts[side]) || []).map(([, drinkId]) => kindOf({ id: drinkId })));
+    box.querySelector('b').textContent = count;
+    // Кружка, крендель или оба: видно, чего именно ждут.
+    box.classList.toggle('snack', count > 0 && kinds.has('snack'));
+    box.classList.toggle('both', count > 0 && kinds.has('snack') && kinds.has('drink'));
+  });
 }
 
 // Фон и бутылки живут в одних координатах (пиксели картинки 756×1344), поэтому бутылки всегда стоят на полках.
@@ -262,7 +281,7 @@ function layout() {
   $('owe').style.cssText = 'left:14px;top:' + (counterBase - 64) + 'px';
   $('due').style.cssText = 'right:14px;top:' + (counterBase - 64) + 'px';
   render();
-  renderCounter(false);
+  renderCounter();
 }
 
 function render() {
@@ -273,20 +292,21 @@ function render() {
   box.textContent = '';
   pages.forEach(p => {
     const pageEl = el('div', 'page', box);
+    const upper = p.items.length === 4 ? 2 : Math.min(3, p.items.length);    // сколько на верхней полке
     p.items.forEach((drink, i) => {
-      const row = i < 3 ? 0 : 1;
-      const inRow = row === 0 ? Math.min(3, p.items.length) : p.items.length - 3;
-      const x = W / 2 + (i % 3 - (inRow - 1) / 2) * spread;
+      const row = i < upper ? 0 : 1;
+      const inRow = row ? p.items.length - upper : upper;
+      const x = W / 2 + ((row ? i - upper : i) - (inRow - 1) / 2) * spread;
       const base = [558, 850][row] * u - top, h = drink.h * u * 0.91;
-      const item = el('button', 'item' + (chosen === drink ? ' on' : ''), pageEl);
+      const item = el('button', 'item' + (isChosen(drink) ? ' on' : ''), pageEl);
       item.dataset.id = drink.id;
       item.dataset.sound = 'clink';
-      item.setAttribute('aria-label', drink.name + ' ' + drink.size);
+      item.setAttribute('aria-label', fullName(drink));
       Object.assign(item.style, { left: x + 'px', top: base - 255 * u + 'px', width: spread - 4 + 'px', height: 255 * u + 40 * u + 30 + 'px' });
       const halo = el('div', 'halo', item);
       Object.assign(halo.style, { top: 255 * u - h - 14 + 'px', height: h + 26 + 'px' });
       const shadow = el('div', 'shadow', item);
-      Object.assign(shadow.style, { top: 255 * u - 6 + 'px', width: h * 0.42 + 'px' });
+      Object.assign(shadow.style, { top: 255 * u - 6 + 'px', width: h * (kindOf(drink) === 'snack' ? 1.25 : 0.42) + 'px' });
       const img = el('img', '', item);
       img.src = 'img/' + drink.id + '.png';
       img.loading = 'lazy';
@@ -303,34 +323,38 @@ function render() {
   syncNav();
 }
 
-function renderCounter(animateFrom) {
-  const box = $('counter');
+// from: откуда прилетает только что выбранный предмет (его место на полке).
+function renderCounter(added, from) {
+  const box = $('counter'), items = chosenItems();
   box.textContent = '';
-  $('hint').style.display = chosen ? 'none' : '';
-  $('go').disabled = !chosen;
-  if (!chosen) return;
-  const { u, vh, counterBase } = geo;
-  const h = chosen.h * u * 0.86;
-  const img = el('img', '', box);
-  img.src = 'img/' + chosen.id + '.png';
-  img.alt = '';
-  img.style.height = h + 'px';
-  box.style.top = counterBase - h + 'px';
-  if (!animateFrom) return;
-  const to = { x: geo.W / 2, y: counterBase };
-  const app = $('app').getBoundingClientRect();
-  const dx = animateFrom.left + animateFrom.width / 2 - app.left - to.x;
-  const dy = animateFrom.bottom - app.top - to.y;
-  box.animate([
-    { transform: 'translateX(-50%) translate(' + dx + 'px,' + dy + 'px) scale(' + animateFrom.height / h + ')' },
-    { transform: 'translateX(-50%)' },
-  ], { duration: 430, easing: 'cubic-bezier(.3,.7,.25,1.12)' });
+  $('hint').style.display = items.length ? 'none' : '';
+  $('go').disabled = !items.length;
+  if (!items.length) return;
+  const { u, counterBase } = geo;
+  const height = item => item.h * u * 0.86;
+  box.style.top = counterBase - Math.max(...items.map(height)) + 'px';
+  items.forEach(item => {
+    const img = el('img', '', box);
+    img.src = 'img/' + item.id + '.png';
+    img.alt = '';
+    img.style.height = height(item) + 'px';
+    if (item !== added || !from) return;
+    const fly = () => {
+      const to = img.getBoundingClientRect();
+      const dx = from.left + from.width / 2 - to.left - to.width / 2, dy = from.bottom - to.bottom;
+      img.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + from.height / to.height + ')' }, { transform: 'none' }],
+        { duration: 430, easing: 'cubic-bezier(.3,.7,.25,1.12)' });
+    };
+    img.complete ? fly() : img.addEventListener('load', fly, { once: true });
+  });
 }
 
-function select(drink, img) {
-  chosen = drink;
-  document.querySelectorAll('.item').forEach(i => i.classList.toggle('on', i.dataset.id === drink.id));
-  renderCounter(img.getBoundingClientRect());
+// Повторное нажатие убирает предмет со стойки.
+function select(item, img) {
+  const kind = kindOf(item), added = picked[kind] !== item;
+  picked[kind] = added ? item : null;
+  document.querySelectorAll('.item').forEach(i => i.classList.toggle('on', chosenItems().some(c => c.id === i.dataset.id)));
+  renderCounter(added ? item : null, img.getBoundingClientRect());
   haptic();
 }
 
@@ -359,15 +383,23 @@ $('pages').addEventListener('scroll', () => {
 });
 
 function celebrate() {
-  const after = total + 1;
-  $('heroImg').src = 'img/' + chosen.id + '.png';
-  $('winName').textContent = chosen.name + (chosen.size ? ' ' + chosen.size : '');
+  const items = chosenItems(), after = total + items.length;
+  const hero = $('heroImg').parentNode;
+  hero.textContent = '';
+  items.forEach(item => {
+    const img = el('img', [items.length > 1 ? 'pair' : '', kindOf(item)].join(' ').trim(), hero);
+    if (item === items[0]) img.id = 'heroImg';
+    img.src = 'img/' + item.id + '.png';
+    img.alt = '';
+  });
+  document.querySelector('.plus').textContent = '+' + items.length;
+  $('winName').textContent = items.map(fullName).join(' + ');
   $('winNote').textContent = partner ? 'для: ' + partner[1] : 'уже летит';
   const next = RANKS.find(r => r[0] > after);
   const prev = [...RANKS].reverse().find(r => r[0] <= after);
   if (next) {
     const left = next[0] - after;
-    $('rankText').textContent = 'Ещё ' + plural(left, 'бутылка', 'бутылки', 'бутылок') + ', и ты «' + next[1] + '»';
+    $('rankText').textContent = 'Ещё ' + plural(left, 'угощение', 'угощения', 'угощений') + ', и ты «' + next[1] + '»';
     $('rankBar').style.width = Math.max(6, (after - prev[0]) / (next[0] - prev[0]) * 100) + '%';
   } else {
     $('rankText').textContent = 'Ты «' + prev[1] + '». Выше некуда!';
@@ -388,19 +420,20 @@ function deliver() {
   if (!sending) return;
   if (inTelegram) {
     sending = false;
-    tg.sendData(JSON.stringify({ id: chosen.id, name: chosen.name, size: chosen.size, to: partner ? partner[0] : undefined }));
+    const [main, extra] = chosenItems().map(item => ({ id: item.id, name: item.name, size: item.size }));
+    tg.sendData(JSON.stringify({ ...main, extra, to: partner ? partner[0] : undefined }));
     return;
   }
   // Предпросмотр вне Telegram: никуда не отправляем, просто возвращаемся в бар.
   sending = false;
-  total += 1; chosen = null;
-  if (due > 0) due -= 1; else owe += 1;
+  const count = chosenItems().length;
+  total += count; owe += count; picked.drink = picked.snack = null;
   $('win').classList.remove('show');
-  stats(); render(); renderCounter(false);
+  stats(); render(); renderCounter();
 }
 
 function gift() {
-  if (!chosen || sending) return;
+  if (!chosenItems().length || sending) return;
   sending = true;
   celebrate();
   // Если человек просто смотрит на салют, подарок уйдёт сам.
@@ -417,11 +450,11 @@ function play(stake) {
 }
 // Ставку выбирают прямо здесь из всего каталога; бутылка с полки уже отмечена.
 function chooseStake() {
-  let stake = chosen;
+  let stake = picked.drink || picked.snack;
   const box = document.createElement('div');
   const cats = el('div', 'cats', box), tiles = el('div', 'tiles', box), start = el('button', 'on', box);
   const paint = () => {
-    start.textContent = stake ? 'Играть на: ' + stake.name + ' ' + stake.size : 'Выбери, на что играем';
+    start.textContent = stake ? 'Играть на: ' + fullName(stake) : 'Выбери, на что играем';
     start.disabled = !stake;
   };
   const show = c => {
@@ -480,7 +513,7 @@ function debtRow(parent, [, drinkId, who], tag) {
   const drink = DRINKS.get(drinkId), row = el(tag, 'debt', parent);
   if (drink) { const img = el('img', '', row); img.src = 'img/' + drink.id + '.png'; img.alt = ''; }
   const text = el('span', '', row);
-  el('b', '', text).textContent = drink ? drink.name + ' ' + drink.size : 'Напиток';
+  el('b', '', text).textContent = drink ? fullName(drink) : 'Угощение';
   el('small', '', text).textContent = (debts.w[who] || 'Друг') + (drink ? ' · ' + drink.tab : '');
   return row;
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Бар «Должок»</title>
+<title>Таверна «Должок»</title>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Rubik:wght@400;500;700;800&family=Russo+One&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -15,7 +15,7 @@
   button { font:inherit; color:inherit; border:0; background:none; cursor:pointer; }
   #app { position:relative; margin:0 auto; overflow:hidden; }
   #bg { position:absolute; top:0; max-width:none; }
-  .sign { position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap; font-family:"Russo One", sans-serif; color:#ffe7b0; background:linear-gradient(#8a5524, #55300f); border:3px solid #d9a24a; border-radius:12px; box-shadow:0 4px 0 #2a1507, 0 10px 18px rgba(0,0,0,.5); }
+  .sign { z-index:2; position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap; font-family:"Russo One", sans-serif; color:#ffe7b0; background:linear-gradient(#8a5524, #55300f); border:3px solid #d9a24a; border-radius:12px; box-shadow:0 4px 0 #2a1507, 0 10px 18px rgba(0,0,0,.5); }
   .tabs { position:absolute; left:8px; right:8px; display:flex; gap:5px; z-index:2; }
   .tabs button { flex:1 1 auto; height:34px; font:700 13px Oswald, sans-serif; letter-spacing:.3px; color:#ffe7b0; background:rgba(40,20,6,.82); border:1.5px solid rgba(217,162,74,.65); border-radius:10px; }
   .tabs button.on { color:#3a2200; background:linear-gradient(#ffe27a, #ffb81f); border-color:#7a3f00; box-shadow:0 3px 0 #7a3f00; }
@@ -43,6 +43,22 @@
   .gold:active { transform:translateY(3px); box-shadow:0 2px 0 #7a3f00, inset 0 3px 0 #fff3b8; }
   .gold:disabled { filter:grayscale(.75) brightness(.75); }
 
+  #go { flex-direction:column; line-height:1.15; }
+  #go small { font:500 11px Rubik, sans-serif; opacity:.75; }
+  #go.has-people { left:76px; }
+  #go.has-cards { right:76px; }
+  .side { position:absolute; bottom:calc(18px + env(safe-area-inset-bottom)); width:50px; height:52px; border-radius:16px; z-index:3; display:none; align-items:center; justify-content:center; color:#ffe7b0; background:linear-gradient(#6b4019, #45260c); border:2px solid #d9a24a; box-shadow:0 5px 0 #2a1507; }
+  .side.show { display:flex; }
+  #who { left:16px; }
+  #cards { right:16px; }
+  .pick { position:absolute; inset:0; z-index:20; display:none; align-items:flex-end; background:rgba(10,6,3,.6); }
+  .pick.show { display:flex; }
+  .pick-sheet { width:100%; max-height:80%; overflow:auto; padding:18px 20px calc(18px + env(safe-area-inset-bottom)); border-radius:22px 22px 0 0; background:linear-gradient(#4a2c12, #2a1808); border-top:3px solid #d9a24a; color:#ffe7b0; text-align:center; }
+  .pick-sheet h2 { font:400 19px "Russo One", sans-serif; margin-bottom:6px; }
+  .pick-sheet p { font-size:13px; opacity:.75; margin-bottom:8px; }
+  .pick-sheet button { display:block; width:100%; margin-top:10px; padding:14px; border-radius:14px; font-size:16px; font-weight:700; background:#f6e2b3; color:#3a2200; border:2px solid #7a4a1f; }
+  .pick-sheet button.on { background:linear-gradient(#ffe27a, #ffb81f); }
+  .pick-sheet button.plain { background:transparent; color:#ffe7b0; border-color:rgba(217,162,74,.5); font-weight:500; }
   .win { position:absolute; inset:0; display:none; overflow:hidden; z-index:10; background:radial-gradient(circle at 50% 40%, #8a5a18, #2a1606 62%, #140a02); }
   .win.show { display:block; animation:fade .25s; }
   .rays { position:absolute; left:50%; top:40%; width:1100px; height:1100px; margin:-550px 0 0 -550px; border-radius:50%; background:repeating-conic-gradient(rgba(255,212,100,.26) 0 7deg, transparent 7deg 18deg); -webkit-mask:radial-gradient(circle, #000 15%, transparent 52%); mask:radial-gradient(circle, #000 15%, transparent 52%); animation:spin 40s linear infinite; }
@@ -67,15 +83,18 @@
 <body>
 <div id="app">
   <img id="bg" src="img/bg.jpg" alt="">
-  <div class="sign" id="sign">БАР «ДОЛЖОК»</div>
+  <div class="sign" id="sign" data-sound="knock">ТАВЕРНА «ДОЛЖОК»</div>
   <div class="tabs" id="tabs"></div>
   <div class="dots" id="dots"></div>
   <div class="pages" id="pages"></div>
   <div class="hint" id="hint">выбери бутылку</div>
   <div class="counter" id="counter"></div>
-  <div class="chip" id="owe">За тобой<b></b></div>
-  <div class="chip" id="due">Тебе должны<b></b></div>
-  <button class="gold" id="go" disabled>ПРОСТАВИТЬСЯ</button>
+  <div class="chip" id="owe" data-sound="tap">За тобой<b></b></div>
+  <div class="chip" id="due" data-sound="tap">Тебе должны<b></b></div>
+  <button class="side" id="who" aria-label="Кому проставляться"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.2a6.5 6.5 0 0 1 3 5.8"/></svg></button>
+  <button class="gold" id="go" data-sound="pop" disabled>ПРОСТАВИТЬСЯ<small></small></button>
+  <button class="side" id="cards" aria-label="Сыграть в дурака" data-sound="deal"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="10" height="15" rx="2" transform="rotate(-12 8 12.5)"/><rect x="11" y="4" width="10" height="15" rx="2" transform="rotate(10 16 11.5)" fill="#45260c"/><path d="M16.4 8.6c1.5 1.4 2.4 2.3 2.2 3.4-.2.9-1.3 1.1-2 .6l.3 1.7h-1.6l.6-1.7c-.8.4-1.800 0-1.9-.9-.1-1.1 1-1.9 2.4-3.1z" fill="currentColor" stroke="none"/></svg></button>
+  <div class="pick" id="pick"><div class="pick-sheet"><h2></h2><p></p><div></div></div></div>
   <div class="win" id="win">
     <div class="rays"></div>
     <div id="confetti"></div>
@@ -84,13 +103,14 @@
     <div class="plus">+1</div>
     <div class="info">
       <strong id="winName"></strong>
-      <small>уже летит</small>
+      <small id="winNote">уже летит</small>
       <div class="rank"><span id="rankText"></span><div><i id="rankBar"></i></div></div>
     </div>
-    <button class="gold" id="cheers">ЧИН-ЧИН!</button>
+    <button class="gold" id="cheers" data-sound="cheers">ЧИН-ЧИН!</button>
   </div>
 </div>
 <script src="drinks.js"></script>
+<script src="audio.js"></script>
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
 const inTelegram = !!tg && tg.platform !== 'unknown';
@@ -106,6 +126,50 @@ const el = (tag, cls, parent) => { const e = document.createElement(tag); if (cl
 const q = new URLSearchParams(location.search);
 const num = k => Math.max(0, parseInt(q.get(k), 10) || 0);
 let total = num('t'), owe = num('o'), due = num('m'), chosen = null, sending = false, page = 0, geo;
+
+// Кому проставляться. Имена приходят от бота после «#»: эта часть ссылки не уходит ни на какой сервер.
+const fromHash = key => { const m = location.hash.match(new RegExp('(?:^#|[&?])' + key + '=([^&?]*)')); return m ? decodeURIComponent(m[1]) : ''; };
+const store = {
+  get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* без памяти тоже работает */ } },
+};
+let people = [];
+try { people = JSON.parse(fromHash('p') || '[]').filter(p => Number.isInteger(p[0]) && typeof p[1] === 'string'); } catch (e) { /* старая кнопка */ }
+const known = id => people.find(p => p[0] === Number(id));
+let partner = known(store.get('dolzhok.partner')) || known(fromHash('d')) || (people.length === 1 ? people[0] : null);
+const withCards = q.get('g') === '1';
+
+function paintPartner() {
+  $('go').lastElementChild.textContent = partner ? 'для: ' + partner[1] : '';
+  $('who').classList.toggle('show', people.length > 1);
+  $('go').classList.toggle('has-people', people.length > 1);
+  $('cards').classList.toggle('show', withCards);
+  $('go').classList.toggle('has-cards', withCards);
+}
+
+// Нижнее окно с вариантами: [надпись, что сделать, выделить].
+function sheet(title, note, options) {
+  const box = $('pick'), body = box.firstElementChild;
+  body.children[0].textContent = title;
+  body.children[1].textContent = note;
+  body.children[2].textContent = '';
+  [...options, ['Отмена', null, false, 'plain']].forEach(([label, action, on, extra]) => {
+    const b = el('button', (on ? 'on ' : '') + (extra || ''), body.children[2]);
+    b.textContent = label;
+    b.onclick = () => { box.classList.remove('show'); if (action) action(); };
+  });
+  box.classList.add('show');
+}
+
+function choosePartner(then) {
+  sheet('Кому проставляемся?', 'Спрошу один раз. Поменять можно кнопкой слева.', people.map(p => [p[1], () => {
+    partner = p;
+    store.set('dolzhok.partner', String(p[0]));
+    paintPartner();
+    if (then) then();
+  }, partner === p]));
+}
+const needPartner = then => (people.length > 1 && !partner ? choosePartner(then) : then());
 
 // По 6 бутылок на страницу: две полки по три места.
 const pages = [];
@@ -137,7 +201,7 @@ function layout() {
   app.style.width = W + 'px';
   app.style.height = vh + 'px';
   Object.assign($('bg').style, { width: 756 * u + 'px', height: 1344 * u + 'px', left: (W - 756 * u) / 2 + 'px' });
-  Object.assign($('sign').style, { top: 46 * u + 'px', fontSize: Math.max(17, 37 * u) + 'px', padding: 13 * u + 'px ' + 26 * u + 'px' });
+  Object.assign($('sign').style, { top: 46 * u + 'px', fontSize: Math.min(Math.max(15, 34 * u), W / 20.5) + 'px', padding: 13 * u + 'px ' + 22 * u + 'px' });
   $('tabs').style.top = 196 * u + 'px';
   $('dots').style.top = Math.max(196 * u + 41, 282 * u) + 'px';
   Object.assign($('hint').style, { top: counterBase - 90 * u + 'px' });
@@ -162,6 +226,7 @@ function render() {
       const base = [558, 850][row] * u - top, h = drink.h * u * 0.91;
       const item = el('button', 'item' + (chosen === drink ? ' on' : ''), pageEl);
       item.dataset.id = drink.id;
+      item.dataset.sound = 'clink';
       item.setAttribute('aria-label', drink.name + ' ' + drink.size);
       Object.assign(item.style, { left: x + 'px', top: base - 255 * u + 'px', width: spread - 4 + 'px', height: 255 * u + 40 * u + 30 + 'px' });
       const halo = el('div', 'halo', item);
@@ -223,6 +288,7 @@ function syncNav() {
 
 window.BAR.forEach((cat, c) => {
   const b = el('button', '', $('tabs'));
+  b.dataset.sound = 'knock';
   b.textContent = cat.tab;
   b.onclick = () => {
     page = pages.findIndex(p => p.c === c);
@@ -242,6 +308,7 @@ function celebrate() {
   const after = total + 1;
   $('heroImg').src = 'img/' + chosen.id + '.png';
   $('winName').textContent = chosen.name + (chosen.size ? ' ' + chosen.size : '');
+  $('winNote').textContent = partner ? 'для: ' + partner[1] : 'уже летит';
   const next = RANKS.find(r => r[0] > after);
   const prev = [...RANKS].reverse().find(r => r[0] <= after);
   if (next) {
@@ -267,7 +334,7 @@ function deliver() {
   if (!sending) return;
   if (inTelegram) {
     sending = false;
-    tg.sendData(JSON.stringify({ id: chosen.id, name: chosen.name, size: chosen.size }));
+    tg.sendData(JSON.stringify({ id: chosen.id, name: chosen.name, size: chosen.size, to: partner ? partner[0] : undefined }));
     return;
   }
   // Предпросмотр вне Telegram: никуда не отправляем, просто возвращаемся в бар.
@@ -278,15 +345,31 @@ function deliver() {
   stats(); render(); renderCounter(false);
 }
 
-$('go').onclick = () => {
+function gift() {
   if (!chosen || sending) return;
   sending = true;
   celebrate();
   // Если человек просто смотрит на салют, подарок уйдёт сам.
   if (inTelegram) window.autoSend = setTimeout(deliver, 6000);
-};
+}
+$('go').onclick = () => needPartner(gift);
+$('who').onclick = () => choosePartner();
+
+function play(stake) {
+  const request = { game: 'durak', to: partner ? partner[0] : undefined };
+  if (stake) Object.assign(request, { id: stake.id, name: stake.name, size: stake.size });
+  if (inTelegram) tg.sendData(JSON.stringify(request));
+  else sheet('Это предпросмотр', 'Стол накрывается только из бота.', []);
+}
+$('cards').onclick = () => needPartner(() => {
+  const options = chosen ? [['На кону: ' + chosen.name + ' ' + chosen.size, () => play(chosen), true]] : [];
+  options.push(['Играть просто так', () => play(null)]);
+  sheet('Дурак', chosen ? 'На что играем?' : 'Чтобы играть на напиток, сначала выбери бутылку на полке.', options);
+});
 $('cheers').onclick = () => { clearTimeout(window.autoSend); deliver(); };
 
+Sound.mount($('app'));
+paintPartner();
 stats();
 layout();
 window.addEventListener('resize', layout);

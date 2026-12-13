@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Бар «Должок»</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Rubik:wght@400;500;700;800&family=Russo+One&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; overflow:hidden; background:#150c06; }
+  body { font-family:Rubik, -apple-system, sans-serif; color:#fff; user-select:none; -webkit-user-select:none; }
+  img { display:block; -webkit-user-drag:none; pointer-events:none; }
+  button { font:inherit; color:inherit; border:0; background:none; cursor:pointer; }
+  #app { position:relative; margin:0 auto; overflow:hidden; }
+  #bg { position:absolute; top:0; max-width:none; }
+  .sign { position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap; font-family:"Russo One", sans-serif; color:#ffe7b0; background:linear-gradient(#8a5524, #55300f); border:3px solid #d9a24a; border-radius:12px; box-shadow:0 4px 0 #2a1507, 0 10px 18px rgba(0,0,0,.5); }
+  .tabs { position:absolute; left:8px; right:8px; display:flex; gap:5px; z-index:2; }
+  .tabs button { flex:1 1 auto; height:34px; font:700 13px Oswald, sans-serif; letter-spacing:.3px; color:#ffe7b0; background:rgba(40,20,6,.82); border:1.5px solid rgba(217,162,74,.65); border-radius:10px; }
+  .tabs button.on { color:#3a2200; background:linear-gradient(#ffe27a, #ffb81f); border-color:#7a3f00; box-shadow:0 3px 0 #7a3f00; }
+  .dots { position:absolute; left:0; right:0; display:flex; justify-content:center; gap:7px; }
+  .dots i { width:7px; height:7px; border-radius:50%; background:rgba(60,30,10,.45); }
+  .dots i.on { background:#fff1c4; box-shadow:0 0 6px #ffb300; }
+  .pages { position:absolute; left:0; display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  .pages::-webkit-scrollbar { display:none; }
+  .page { flex:0 0 100%; position:relative; scroll-snap-align:start; scroll-snap-stop:always; }
+  .item { position:absolute; transform:translateX(-50%); }
+  .item .halo { position:absolute; left:-12%; right:-12%; border-radius:50%; background:radial-gradient(closest-side, rgba(255,214,90,.9), rgba(255,170,30,.35) 55%, transparent); opacity:0; transition:opacity .2s; }
+  .item.on .halo { opacity:1; }
+  .item .shadow { position:absolute; left:50%; transform:translateX(-50%); height:9px; border-radius:50%; background:radial-gradient(closest-side, rgba(0,0,0,.65), transparent); }
+  .item img { position:absolute; left:50%; transform:translateX(-50%); transition:transform .18s; }
+  .item.on img { transform:translateX(-50%) translateY(-5px) scale(1.04); }
+  .tag { position:absolute; left:50%; transform:translateX(-50%) rotate(-1.5deg); max-width:100%; white-space:nowrap; text-align:center; font:700 11px/1.15 Oswald, sans-serif; color:#4a2a0e; background:#f6e2b3; border:1.5px solid #7a4a1f; border-radius:4px; padding:2px 6px; box-shadow:0 3px 6px rgba(0,0,0,.45); }
+  .tag small { display:block; font-size:9.5px; font-weight:500; opacity:.75; }
+  .item.on .tag { background:linear-gradient(#ffe27a, #ffb81f); }
+  .counter { position:absolute; left:50%; transform:translateX(-50%); transform-origin:50% 100%; }
+  .counter img { filter:brightness(1.25) saturate(1.08) drop-shadow(0 0 14px rgba(255,190,60,.7)) drop-shadow(0 8px 6px rgba(0,0,0,.5)); }
+  .hint { position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:13px; color:#ffe7b0; text-shadow:0 2px 5px #000; }
+  .chip { position:absolute; font-size:11px; color:#ffe7b0; background:rgba(40,20,6,.85); border:1.5px solid #d9a24a; border-radius:10px; padding:5px 10px; text-align:center; min-width:66px; }
+  .chip b { display:block; font:700 18px Oswald, sans-serif; color:#ffd24a; }
+  .gold { position:absolute; left:18px; right:18px; bottom:calc(16px + env(safe-area-inset-bottom)); height:56px; border-radius:18px; display:flex; align-items:center; justify-content:center; font:400 19px "Russo One", sans-serif; color:#4a2500; background:linear-gradient(#ffe27a, #ffb81f 55%, #f59a00); border:3px solid #7a3f00; box-shadow:0 5px 0 #7a3f00, inset 0 3px 0 #fff3b8, 0 10px 20px rgba(0,0,0,.4); z-index:3; }
+  .gold:active { transform:translateY(3px); box-shadow:0 2px 0 #7a3f00, inset 0 3px 0 #fff3b8; }
+  .gold:disabled { filter:grayscale(.75) brightness(.75); }
+
+  .win { position:absolute; inset:0; display:none; overflow:hidden; z-index:10; background:radial-gradient(circle at 50% 40%, #8a5a18, #2a1606 62%, #140a02); }
+  .win.show { display:block; animation:fade .25s; }
+  .rays { position:absolute; left:50%; top:40%; width:1100px; height:1100px; margin:-550px 0 0 -550px; border-radius:50%; background:repeating-conic-gradient(rgba(255,212,100,.26) 0 7deg, transparent 7deg 18deg); -webkit-mask:radial-gradient(circle, #000 15%, transparent 52%); mask:radial-gradient(circle, #000 15%, transparent 52%); animation:spin 40s linear infinite; }
+  .conf { position:absolute; top:-20px; border-radius:2px; animation:fall linear infinite; }
+  .rib { position:absolute; top:6%; left:22px; right:22px; text-align:center; font:400 27px/1.15 "Russo One", sans-serif; color:#3a2200; background:linear-gradient(#ffe27a, #ffb81f); border-radius:14px; padding:12px 6px; border:3px solid #7a3f00; box-shadow:0 6px 0 #7a3f00; transform:rotate(-2deg); animation:drop .45s cubic-bezier(.3,1.6,.5,1) both; }
+  .hero { position:absolute; top:22%; left:0; right:0; height:40%; display:flex; justify-content:center; }
+  .hero img { height:100%; filter:brightness(1.3) drop-shadow(0 0 26px #ffc14d) drop-shadow(0 14px 12px rgba(0,0,0,.5)); animation:rise .55s cubic-bezier(.3,1.5,.5,1) both; }
+  .plus { position:absolute; top:24%; right:9%; width:70px; height:70px; border-radius:50%; background:#e2452f; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:800; border:4px solid #fff; animation:drop .4s .35s cubic-bezier(.3,1.8,.5,1) both; }
+  .info { position:absolute; left:26px; right:26px; bottom:102px; text-align:center; }
+  .info strong { display:block; font-size:20px; }
+  .info > small { display:block; font-size:14px; color:#e9cfa0; margin-top:3px; }
+  .rank { margin-top:14px; border-radius:14px; background:rgba(255,255,255,.1); border:1px solid rgba(255,217,120,.45); padding:10px 14px; font-size:13px; font-weight:500; }
+  .rank div { height:8px; border-radius:5px; background:rgba(0,0,0,.4); margin-top:8px; overflow:hidden; }
+  .rank i { display:block; height:100%; border-radius:5px; background:#ffd24a; }
+  @keyframes fade { from { opacity:0; } }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @keyframes fall { to { transform:translateY(105vh) rotate(540deg); } }
+  @keyframes drop { from { opacity:0; transform:translateY(-40px) scale(1.3); } }
+  @keyframes rise { from { opacity:0; transform:translateY(80px) scale(.7); } }
+</style>
+</head>
+<body>
+<div id="app">
+  <img id="bg" src="img/bg.jpg" alt="">
+  <div class="sign" id="sign">БАР «ДОЛЖОК»</div>
+  <div class="tabs" id="tabs"></div>
+  <div class="dots" id="dots"></div>
+  <div class="pages" id="pages"></div>
+  <div class="hint" id="hint">выбери бутылку</div>
+  <div class="counter" id="counter"></div>
+  <div class="chip" id="owe">За тобой<b></b></div>
+  <div class="chip" id="due">Тебе должны<b></b></div>
+  <button class="gold" id="go" disabled>ПРОСТАВИТЬСЯ</button>
+  <div class="win" id="win">
+    <div class="rays"></div>
+    <div id="confetti"></div>
+    <div class="rib">ПРОСТАВЛЕНО!</div>
+    <div class="hero"><img id="heroImg" alt=""></div>
+    <div class="plus">+1</div>
+    <div class="info">
+      <strong id="winName"></strong>
+      <small>уже летит</small>
+      <div class="rank"><span id="rankText"></span><div><i id="rankBar"></i></div></div>
+    </div>
+    <button class="gold" id="cheers">ЧИН-ЧИН!</button>
+  </div>
+</div>
+<script src="drinks.js"></script>
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+const inTelegram = !!tg && tg.platform !== 'unknown';
+if (inTelegram) {
+  tg.ready(); tg.expand();
+  if (tg.isVersionAtLeast('6.1')) { tg.setHeaderColor('#2a1808'); tg.setBackgroundColor('#150c06'); }
+  if (tg.isVersionAtLeast('7.7')) tg.disableVerticalSwipes();
+}
+const haptic = kind => { if (inTelegram && tg.isVersionAtLeast('6.1')) kind ? tg.HapticFeedback.impactOccurred(kind) : tg.HapticFeedback.selectionChanged(); };
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; };
+const q = new URLSearchParams(location.search);
+const num = k => Math.max(0, parseInt(q.get(k), 10) || 0);
+let total = num('t'), owe = num('o'), due = num('m'), chosen = null, sending = false, page = 0, geo;
+
+// По 6 бутылок на страницу: две полки по три места.
+const pages = [];
+window.BAR.forEach((cat, c) => {
+  for (let i = 0; i < cat.items.length; i += 6) pages.push({ c, items: cat.items.slice(i, i + 6) });
+});
+
+function plural(n, one, few, many) {
+  const a = n % 10, b = n % 100;
+  return n + ' ' + (a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many);
+}
+
+const RANKS = [[0, 'Новенький'], [1, 'Приятель'], [5, 'Собутыльник'], [10, 'Бармен'], [20, 'Пивной барон']];
+
+function stats() {
+  $('owe').lastChild.textContent = owe;
+  $('due').lastChild.textContent = due;
+}
+
+// Фон и бутылки живут в одних координатах (пиксели картинки 756×1344), поэтому бутылки всегда стоят на полках.
+function layout() {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const u = Math.min(Math.max(vw / 756, vh / 1344), vh / 1262);
+  const W = Math.min(vw, 756 * u);
+  const spread = Math.min(210 * u, W * 0.31);
+  const counterBase = Math.min(1160 * u, vh - 86 - (vh > 700 ? 6 : 0));
+  geo = { u, W, vh, spread, counterBase };
+  const app = $('app');
+  app.style.width = W + 'px';
+  app.style.height = vh + 'px';
+  Object.assign($('bg').style, { width: 756 * u + 'px', height: 1344 * u + 'px', left: (W - 756 * u) / 2 + 'px' });
+  Object.assign($('sign').style, { top: 46 * u + 'px', fontSize: Math.max(17, 37 * u) + 'px', padding: 13 * u + 'px ' + 26 * u + 'px' });
+  $('tabs').style.top = 196 * u + 'px';
+  $('dots').style.top = Math.max(196 * u + 41, 282 * u) + 'px';
+  Object.assign($('hint').style, { top: counterBase - 90 * u + 'px' });
+  $('owe').style.cssText = 'left:12px;top:' + (counterBase - 62) + 'px';
+  $('due').style.cssText = 'right:12px;top:' + (counterBase - 62) + 'px';
+  render();
+  renderCounter(false);
+}
+
+function render() {
+  const { u, W, spread } = geo;
+  const box = $('pages');
+  const top = 290 * u;
+  Object.assign(box.style, { top: top + 'px', width: W + 'px', height: 700 * u + 'px' });
+  box.textContent = '';
+  pages.forEach(p => {
+    const pageEl = el('div', 'page', box);
+    p.items.forEach((drink, i) => {
+      const row = i < 3 ? 0 : 1;
+      const inRow = row === 0 ? Math.min(3, p.items.length) : p.items.length - 3;
+      const x = W / 2 + (i % 3 - (inRow - 1) / 2) * spread;
+      const base = [558, 850][row] * u - top, h = drink.h * u * 0.91;
+      const item = el('button', 'item' + (chosen === drink ? ' on' : ''), pageEl);
+      item.dataset.id = drink.id;
+      item.setAttribute('aria-label', drink.name + ' ' + drink.size);
+      Object.assign(item.style, { left: x + 'px', top: base - 255 * u + 'px', width: spread - 4 + 'px', height: 255 * u + 40 * u + 30 + 'px' });
+      const halo = el('div', 'halo', item);
+      Object.assign(halo.style, { top: 255 * u - h - 14 + 'px', height: h + 26 + 'px' });
+      const shadow = el('div', 'shadow', item);
+      Object.assign(shadow.style, { top: 255 * u - 6 + 'px', width: h * 0.42 + 'px' });
+      const img = el('img', '', item);
+      img.src = 'img/' + drink.id + '.png';
+      img.loading = 'lazy';
+      img.alt = '';
+      Object.assign(img.style, { height: h + 'px', top: 255 * u - h + 'px', filter: 'brightness(' + window.BAR[p.c].glow + ') saturate(1.08) drop-shadow(0 5px 4px rgba(0,0,0,.5))' });
+      const tag = el('div', 'tag', item);
+      tag.style.top = 255 * u + 9 * u + 'px';   // ценник висит на кромке полки
+      tag.textContent = drink.name;
+      el('small', '', tag).textContent = drink.size;
+      item.onclick = () => select(drink, img);
+    });
+  });
+  box.scrollLeft = page * W;
+  syncNav();
+}
+
+function renderCounter(animateFrom) {
+  const box = $('counter');
+  box.textContent = '';
+  $('hint').style.display = chosen ? 'none' : '';
+  $('go').disabled = !chosen;
+  if (!chosen) return;
+  const { u, vh, counterBase } = geo;
+  const h = chosen.h * u * 0.86;
+  const img = el('img', '', box);
+  img.src = 'img/' + chosen.id + '.png';
+  img.alt = '';
+  img.style.height = h + 'px';
+  box.style.top = counterBase - h + 'px';
+  if (!animateFrom) return;
+  const to = { x: geo.W / 2, y: counterBase };
+  const app = $('app').getBoundingClientRect();
+  const dx = animateFrom.left + animateFrom.width / 2 - app.left - to.x;
+  const dy = animateFrom.bottom - app.top - to.y;
+  box.animate([
+    { transform: 'translateX(-50%) translate(' + dx + 'px,' + dy + 'px) scale(' + animateFrom.height / h + ')' },
+    { transform: 'translateX(-50%)' },
+  ], { duration: 430, easing: 'cubic-bezier(.3,.7,.25,1.12)' });
+}
+
+function select(drink, img) {
+  chosen = drink;
+  document.querySelectorAll('.item').forEach(i => i.classList.toggle('on', i.dataset.id === drink.id));
+  renderCounter(img.getBoundingClientRect());
+  haptic();
+}
+
+function syncNav() {
+  const cat = pages[page].c;
+  [...$('tabs').children].forEach((b, i) => b.classList.toggle('on', i === cat));
+  [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i === page));
+}
+
+window.BAR.forEach((cat, c) => {
+  const b = el('button', '', $('tabs'));
+  b.textContent = cat.tab;
+  b.onclick = () => {
+    page = pages.findIndex(p => p.c === c);
+    $('pages').scrollTo({ left: page * geo.W, behavior: 'smooth' });
+    syncNav();
+    haptic();
+  };
+});
+pages.forEach(() => el('i', '', $('dots')));
+
+$('pages').addEventListener('scroll', () => {
+  clearTimeout(window.scrollTimer);
+  window.scrollTimer = setTimeout(() => { page = Math.round($('pages').scrollLeft / geo.W); syncNav(); }, 80);
+});
+
+function celebrate() {
+  const after = total + 1;
+  $('heroImg').src = 'img/' + chosen.id + '.png';
+  $('winName').textContent = chosen.name + (chosen.size ? ' ' + chosen.size : '');
+  const next = RANKS.find(r => r[0] > after);
+  const prev = [...RANKS].reverse().find(r => r[0] <= after);
+  if (next) {
+    const left = next[0] - after;
+    $('rankText').textContent = 'Ещё ' + plural(left, 'бутылка', 'бутылки', 'бутылок') + ', и ты «' + next[1] + '»';
+    $('rankBar').style.width = Math.max(6, (after - prev[0]) / (next[0] - prev[0]) * 100) + '%';
+  } else {
+    $('rankText').textContent = 'Ты «' + prev[1] + '». Выше некуда!';
+    $('rankBar').style.width = '100%';
+  }
+  const box = $('confetti');
+  box.textContent = '';
+  const colors = ['#ffd24a', '#ff5d4d', '#4dd2ff', '#8be36b', '#ff8fd0'];
+  for (let i = 0; i < 60; i++) {
+    const c = el('div', 'conf', box);
+    Object.assign(c.style, { left: Math.random() * 100 + '%', width: 5 + Math.random() * 5 + 'px', height: 8 + Math.random() * 6 + 'px', background: colors[i % 5], animationDuration: 2.2 + Math.random() * 2.5 + 's', animationDelay: -Math.random() * 4 + 's' });
+  }
+  $('win').classList.add('show');
+  haptic('heavy');
+}
+
+function deliver() {
+  if (!sending) return;
+  if (inTelegram) {
+    sending = false;
+    tg.sendData(JSON.stringify({ id: chosen.id, name: chosen.name, size: chosen.size }));
+    return;
+  }
+  // Предпросмотр вне Telegram: никуда не отправляем, просто возвращаемся в бар.
+  sending = false;
+  total += 1; chosen = null;
+  if (due > 0) due -= 1; else owe += 1;
+  $('win').classList.remove('show');
+  stats(); render(); renderCounter(false);
+}
+
+$('go').onclick = () => {
+  if (!chosen || sending) return;
+  sending = true;
+  celebrate();
+  // Если человек просто смотрит на салют, подарок уйдёт сам.
+  if (inTelegram) window.autoSend = setTimeout(deliver, 6000);
+};
+$('cheers').onclick = () => { clearTimeout(window.autoSend); deliver(); };
+
+stats();
+layout();
+window.addEventListener('resize', layout);
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+// Каталог бара. Чтобы добавить напиток: положить картинку в img/ и дописать строку.
+// h: высота бутылки на полке, чтобы 0,5 не выглядела как двухлитровая.
+window.BAR = [
+  { tab: 'Крепость', glow: 1.22, items: [
+    { id: 'krepost-klassika-05', name: 'Классическое', size: '0,5 л', h: 205 },
+    { id: 'krepost-klassika-15', name: 'Классическое', size: '1,5 л', h: 245 },
+    { id: 'krepost-pshenichnoe', name: 'Пшеничное', size: '1,5 л', h: 245 },
+    { id: 'krepost-yubileynoe', name: 'Юбилейное', size: '1,5 л', h: 245 },
+    { id: 'krepost-originalnoe', name: 'Оригинальное', size: '1,5 л', h: 245 },
+  ] },
+  { tab: 'Добровар', glow: 1.3, items: [
+    { id: 'dobrovar-05', name: 'Лагер', size: '0,5 л', h: 205 },
+    { id: 'dobrovar-10', name: 'Лагер', size: '1 л', h: 228 },
+    { id: 'dobrovar-20', name: 'Лагер', size: '2 л', h: 248 },
+    { id: 'venskoe-05', name: 'Венское', size: '0,5 л', h: 205 },
+    { id: 'venskoe-20', name: 'Венское', size: '2 л', h: 248 },
+  ] },
+  { tab: 'Классика', glow: 1.18, items: [
+    { id: 'zhigulevskoe-05', name: 'Жигулёвское', size: '0,5 л', h: 205 },
+    { id: 'zhigulevskoe-10', name: 'Жигулёвское', size: '1 л', h: 228 },
+    { id: 'zhigulevskoe-20', name: 'Жигулёвское', size: '2 л', h: 248 },
+    { id: 'bavarskoe-light', name: 'Баварское', size: 'светлое', h: 228 },
+    { id: 'bavarskoe-dark', name: 'Баварское', size: 'тёмное', h: 210 },
+  ] },
+  { tab: 'Лимонады', glow: 1.04, items: [
+    { id: 'frigushor', name: 'Фригушор', size: '0,5 л', h: 215 },
+    { id: 'buratino', name: 'Буратино', size: '0,5 л', h: 215 },
+    { id: 'dushes', name: 'Дюшес', size: '0,5 л', h: 215 },
+    { id: 'cebukrator', name: 'Чебурашка', size: '0,5 л', h: 215 },
+    { id: 'cola', name: 'Кола', size: '0,5 л', h: 215 },
+    { id: 'crem-soda', name: 'Крем-сода', size: '0,5 л', h: 215 },
+    { id: 'kolokol', name: 'Колокольчик', size: '0,5 л', h: 215 },
+    { id: 'limon-lime', name: 'Лимон-лайм', size: '0,5 л', h: 215 },
+    { id: 'mohito', name: 'Мохито', size: '0,5 л', h: 215 },
+    { id: 'tonic', name: 'Тоник', size: '0,5 л', h: 215 },
+    { id: 'feihoa', name: 'Фейхоа', size: '0,5 л', h: 215 },
+  ] },
+];

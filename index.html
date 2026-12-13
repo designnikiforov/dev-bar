@@ -35,6 +35,9 @@
   .more { position:absolute; left:50%; transform:translateX(-50%); z-index:3; padding:4px 16px; font:700 13px var(--ui); white-space:nowrap; color:#3a2200; background:linear-gradient(#ffe27a, #ffb81f); border:1.5px solid #7a3f00; border-radius:999px; box-shadow:0 3px 0 #7a3f00; }
   .more[hidden] { display:none; }
   .page.tight .tag { font-size:clamp(9.5px, 2.85vw, 11.5px); padding-left:4px; padding-right:4px; }
+  .offline { position:absolute; top:10px; left:10px; z-index:6; width:38px; height:38px; border-radius:50%; border:1.5px solid #ffd9a0; background:#b23a22; color:#fff1c4; font:700 21px/1 var(--ui); animation:blink 1.6s ease-in-out infinite; }
+  .offline[hidden] { display:none; }
+  @keyframes blink { 50% { box-shadow:0 0 12px 4px rgba(255,110,60,.85); } }
   .item { position:absolute; transform:translateX(-50%); }
   .item .halo { position:absolute; left:-12%; right:-12%; border-radius:50%; background:radial-gradient(closest-side, rgba(255,214,90,.9), rgba(255,170,30,.35) 55%, transparent); opacity:0; transition:opacity .2s; }
   .item.on .halo { opacity:1; }
@@ -149,6 +152,7 @@
   <div class="dots" id="dots"></div>
   <div class="pages" id="pages"></div>
   <button class="more" id="more" data-sound="knock" hidden></button>
+  <button class="offline" id="offline" data-sound="knock" aria-label="Бот не на связи" hidden>!</button>
   <div class="hint" id="hint">выбери угощение</div>
   <div class="counter" id="counter"></div>
   <div class="stat" id="owe" role="button" tabindex="0" data-sound="clink"><svg class="pretzel" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M20 33C10 31 4 25 4 17C4 11 8 8 13 9C20 10 23 19 28 29M20 33C30 31 36 25 36 17C36 11 32 8 27 9C20 10 17 19 12 29" stroke="#2a1507" stroke-width="9"/><path d="M20 33C10 31 4 25 4 17C4 11 8 8 13 9C20 10 23 19 28 29M20 33C30 31 36 25 36 17C36 11 32 8 27 9C20 10 17 19 12 29" stroke="#e59a2e" stroke-width="5"/></g><g fill="#fff6dc"><circle cx="8" cy="15" r="1.3"/><circle cx="13" cy="10" r="1.2"/><circle cx="32" cy="15" r="1.3"/><circle cx="27" cy="10" r="1.2"/><circle cx="20" cy="33" r="1.3"/></g></svg><svg class="mug" viewBox="0 0 40 40" aria-hidden="true"><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#2a1507" stroke-width="7"/><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#f3d488" stroke-width="3"/><path d="M8 13h20v21a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="#ffb31f" stroke="#2a1507" stroke-width="2.6"/><path d="M13 18v14M18 18v14M23 18v14" stroke="#e48a00" stroke-width="2" stroke-linecap="round"/><path d="M8 15c-4-1-4-8 2-8 1-5 9-6 11-2 4-3 10 0 8 4 3 2 2 7-2 6-2 3-6 2-7 0-2 3-7 3-8 0-1 2-4 2-4 0z" fill="#fffaf0" stroke="#2a1507" stroke-width="2.4" stroke-linejoin="round"/></svg><b></b><span>ЗА ТОБОЙ</span></div>
@@ -207,9 +211,12 @@ try { people = JSON.parse(fromHash('p') || '[]').filter(p => Number.isInteger(p[
 const known = id => people.find(p => p[0] === Number(id));
 let partner = known(store.get('dolzhok.partner')) || known(fromHash('d')) || (people.length === 1 ? people[0] : null);
 const withCards = q.get('g') === '1';
+// Адрес бота приходит в кнопке меню. Не отвечает — честно предупреждаем: запись подождёт не дольше суток.
+const botHost = q.get('s') || '';
+let botOffline = false, warned = false;
 
 function paintPartner() {
-  $('go').lastElementChild.textContent = partner ? 'для: ' + partner[1] : '';
+  $('go').lastElementChild.textContent = [partner ? 'для: ' + partner[1] : '', botOffline ? 'бот не на связи' : ''].filter(Boolean).join(' · ');
   $('who').classList.toggle('show', people.length > 1);
   $('go').classList.toggle('has-people', people.length > 1);
   $('cards').classList.add('show');
@@ -417,7 +424,8 @@ function celebrate() {
   });
   document.querySelector('.plus').textContent = '+' + items.length;
   $('winName').textContent = items.map(fullName).join(' + ');
-  $('winNote').textContent = partner ? 'для: ' + partner[1] : 'уже летит';
+  document.querySelector('.rib').textContent = botOffline ? 'ЖДЁТ БОТА' : 'ПРОСТАВЛЕНО!';
+  $('winNote').textContent = [partner ? 'для: ' + partner[1] : '', botOffline ? 'запишется, когда включат бота' : ''].filter(Boolean).join(' · ') || 'уже летит';
   const next = RANKS.find(r => r[0] > after);
   const prev = [...RANKS].reverse().find(r => r[0] <= after);
   if (next) {
@@ -590,12 +598,33 @@ function settle(ids) {
 }
 $('owe').onclick = $('due').onclick = showDebts;
 
-// Одному можно всегда; с другом — когда бот открыл карточный стол (g=1).
-$('cards').onclick = () => sheet('Дурак', withCards ? 'Как играем?' : 'Как играем? Стол на двоих скоро откроется.', [
+// Одному можно всегда; с другом — когда бот открыл карточный стол (g=1) и отвечает.
+$('cards').onclick = () => sheet('Дурак', botOffline ? 'Бот не на связи, поэтому за стол вдвоём пока не сесть.' : withCards ? 'Как играем?' : 'Как играем? Стол на двоих скоро откроется.', [
   ['Играть одному, с трактирщиком', openTable, true],
-  ...(withCards ? [['Играть с другом', () => needPartner(chooseStake)]] : []),
+  ...(withCards && !botOffline ? [['Играть с другом', () => needPartner(chooseStake)]] : []),
 ]);
 $('cheers').onclick = () => { clearTimeout(window.autoSend); deliver(); };
+
+function warnOffline() {
+  sheet('Трактирщик отлучился', 'Бот сейчас не на связи. Угощения и отметки «Должок закрыт» подождут не дольше суток: включат бота, и всё запишется. Позже они пропадут.', [], null, 'Понятно');
+}
+async function checkBot() {
+  if (!/^[a-z0-9-]+\.trycloudflare\.com$/.test(botHost)) return;
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 8000);
+  let alive = false;
+  try {
+    const answer = await fetch('https://' + botHost + '/health', { cache: 'no-store', signal: stop.signal });
+    alive = answer.ok && (await answer.text()) === 'ok';
+  } catch (e) { /* не ответил */ }
+  clearTimeout(timer);
+  botOffline = !alive;
+  $('offline').hidden = alive;
+  paintPartner();
+  // Окно показываем один раз и не поверх другого; дальше напоминает значок в углу.
+  if (botOffline && !warned && !document.querySelector('.pick.show, .win.show')) { warned = true; warnOffline(); }
+}
+$('offline').onclick = warnOffline;
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkBot(); });
 
 Sound.mount($('app'), 'tavern');
 // Вывеска покачивается при входе и если её тронуть.
@@ -606,6 +635,7 @@ paintPartner();
 stats();
 layout();
 window.addEventListener('resize', layout);
+checkBot();
 </script>
 </body>
 </html>

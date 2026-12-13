@@ -72,6 +72,19 @@
   .pick-sheet button.on { background:linear-gradient(#ffe27a, #ffb81f); }
   .pick-sheet button.plain { background:transparent; color:#ffe7b0; border-color:rgba(217,162,74,.5); font-weight:500; }
   .pick-sheet button:disabled { opacity:.5; }
+  .stat { cursor:pointer; }
+  .debts .list { max-height:44vh; overflow-y:auto; text-align:left; }
+  .debts h3 { font:700 14px var(--ui); letter-spacing:.5px; margin:10px 0 0; color:#ffd24a; }
+  .pick-sheet .debt { display:flex; align-items:center; gap:11px; width:100%; margin-top:7px; padding:7px 11px; border-radius:12px; border:1.5px solid rgba(217,162,74,.35); background:rgba(246,226,179,.1); color:#ffe7b0; text-align:left; }
+  .debt img { height:46px; width:30px; object-fit:contain; flex:none; }
+  .debt span { flex:1; min-width:0; }
+  .debt b { display:block; font:700 14px/1.2 var(--ui); }
+  .debt small { display:block; font-size:12px; opacity:.7; font-weight:400; }
+  .debt i { flex:none; width:28px; height:28px; border-radius:9px; border:2px solid #d9a24a; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:18px; }
+  .pick-sheet .debt[aria-pressed=true] { background:rgba(95,174,60,.28); border-color:#8fd96a; }
+  .debt[aria-pressed=true] i { background:#3f8a28; border-color:#8fd96a; }
+  .debt[aria-pressed=true] i::after { content:"✓"; color:#fff; }
+  .debts > button.on { margin-top:12px; }
   .pick-sheet .cats { display:flex; gap:5px; margin-top:4px; }
   .pick-sheet .cats button { flex:1 1 auto; width:auto; margin:0; padding:8px 4px; font:700 13.5px var(--ui); color:#ffe7b0; background:rgba(0,0,0,.3); border:1.5px solid rgba(217,162,74,.6); border-radius:10px; }
   .pick-sheet .cats button.sel { color:#3a2200; background:linear-gradient(#ffe27a, #ffb81f); border-color:#7a3f00; }
@@ -127,8 +140,8 @@
   <div class="pages" id="pages"></div>
   <div class="hint" id="hint">выбери бутылку</div>
   <div class="counter" id="counter"></div>
-  <div class="stat" id="owe" data-sound="clink"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#2a1507" stroke-width="7"/><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#f3d488" stroke-width="3"/><path d="M8 13h20v21a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="#ffb31f" stroke="#2a1507" stroke-width="2.6"/><path d="M13 18v14M18 18v14M23 18v14" stroke="#e48a00" stroke-width="2" stroke-linecap="round"/><path d="M8 15c-4-1-4-8 2-8 1-5 9-6 11-2 4-3 10 0 8 4 3 2 2 7-2 6-2 3-6 2-7 0-2 3-7 3-8 0-1 2-4 2-4 0z" fill="#fffaf0" stroke="#2a1507" stroke-width="2.4" stroke-linejoin="round"/></svg><b></b><span>ЗА ТОБОЙ</span></div>
-  <div class="stat" id="due" data-sound="clink"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#2a1507" stroke-width="7"/><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#f3d488" stroke-width="3"/><path d="M8 13h20v21a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="#ffb31f" stroke="#2a1507" stroke-width="2.6"/><path d="M13 18v14M18 18v14M23 18v14" stroke="#e48a00" stroke-width="2" stroke-linecap="round"/><path d="M8 15c-4-1-4-8 2-8 1-5 9-6 11-2 4-3 10 0 8 4 3 2 2 7-2 6-2 3-6 2-7 0-2 3-7 3-8 0-1 2-4 2-4 0z" fill="#fffaf0" stroke="#2a1507" stroke-width="2.4" stroke-linejoin="round"/></svg><b></b><span>ТЕБЕ ДОЛЖНЫ</span></div>
+  <div class="stat" id="owe" role="button" tabindex="0" data-sound="clink"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#2a1507" stroke-width="7"/><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#f3d488" stroke-width="3"/><path d="M8 13h20v21a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="#ffb31f" stroke="#2a1507" stroke-width="2.6"/><path d="M13 18v14M18 18v14M23 18v14" stroke="#e48a00" stroke-width="2" stroke-linecap="round"/><path d="M8 15c-4-1-4-8 2-8 1-5 9-6 11-2 4-3 10 0 8 4 3 2 2 7-2 6-2 3-6 2-7 0-2 3-7 3-8 0-1 2-4 2-4 0z" fill="#fffaf0" stroke="#2a1507" stroke-width="2.4" stroke-linejoin="round"/></svg><b></b><span>ЗА ТОБОЙ</span></div>
+  <div class="stat" id="due" role="button" tabindex="0" data-sound="clink"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#2a1507" stroke-width="7"/><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#f3d488" stroke-width="3"/><path d="M8 13h20v21a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="#ffb31f" stroke="#2a1507" stroke-width="2.6"/><path d="M13 18v14M18 18v14M23 18v14" stroke="#e48a00" stroke-width="2" stroke-linecap="round"/><path d="M8 15c-4-1-4-8 2-8 1-5 9-6 11-2 4-3 10 0 8 4 3 2 2 7-2 6-2 3-6 2-7 0-2 3-7 3-8 0-1 2-4 2-4 0z" fill="#fffaf0" stroke="#2a1507" stroke-width="2.4" stroke-linejoin="round"/></svg><b></b><span>ТЕБЕ ДОЛЖНЫ</span></div>
   <button class="side" id="who" aria-label="Кому проставляться"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.2a6.5 6.5 0 0 1 3 5.8"/></svg></button>
   <button class="gold" id="go" data-sound="pop" disabled>ПРОСТАВИТЬСЯ<small></small></button>
   <button class="side" id="cards" aria-label="Сыграть в дурака"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="10" height="15" rx="2" transform="rotate(-12 8 12.5)"/><rect x="11" y="4" width="10" height="15" rx="2" transform="rotate(10 16 11.5)" fill="#45260c"/><path d="M16.4 8.6c1.5 1.4 2.4 2.3 2.2 3.4-.2.9-1.3 1.1-2 .6l.3 1.7h-1.6l.6-1.7c-.8.4-1.800 0-1.9-.9-.1-1.1 1-1.9 2.4-3.1z" fill="currentColor" stroke="none"/></svg></button>
@@ -187,13 +200,13 @@ function paintPartner() {
 }
 
 // Нижнее окно с вариантами: [надпись, что сделать, выделить]; extra встаёт над ними.
-function sheet(title, note, options, extra) {
+function sheet(title, note, options, extra, back = 'Отмена') {
   const box = $('pick'), body = box.firstElementChild;
   body.children[0].textContent = title;
   body.children[1].textContent = note;
   body.children[2].textContent = '';
   if (extra) body.children[2].appendChild(extra);
-  [...options, ['Отмена', null, false, 'plain']].forEach(([label, action, on, extra]) => {
+  [...options, [back, null, false, 'plain']].forEach(([label, action, on, extra]) => {
     const b = el('button', (on ? 'on ' : '') + (extra || ''), body.children[2]);
     b.textContent = label;
     b.onclick = () => { box.classList.remove('show'); if (action) action(); };
@@ -457,6 +470,70 @@ function openTable() {
   frame.src = 'durak.html?solo=1&from=tavern&embed=1&sb=' + inset;
 }
 window.closeTable = () => { const frame = $('table-frame'); if (frame) frame.remove(); Sound.scene('tavern'); };
+// ---- долговая тетрадь: что именно должны и кто кому ----------------------------
+// Список приходит от бота после «#», как и имена: [номер долга, напиток, номер имени].
+let debts = null;
+try { debts = JSON.parse(fromHash('l') || 'null'); } catch (e) { /* старая кнопка */ }
+const DRINKS = new Map(window.BAR.flatMap(cat => cat.items.map(d => [d.id, { ...d, tab: cat.tab }])));
+
+function debtRow(parent, [, drinkId, who], tag) {
+  const drink = DRINKS.get(drinkId), row = el(tag, 'debt', parent);
+  if (drink) { const img = el('img', '', row); img.src = 'img/' + drink.id + '.png'; img.alt = ''; }
+  const text = el('span', '', row);
+  el('b', '', text).textContent = drink ? drink.name + ' ' + drink.size : 'Напиток';
+  el('small', '', text).textContent = (debts.w[who] || 'Друг') + (drink ? ' · ' + drink.tab : '');
+  return row;
+}
+
+function showDebts() {
+  if (!debts || (!debts.d.length && !debts.o.length)) {
+    const stale = owe || due;
+    sheet('Должки', stale ? 'Список появится с новой кнопкой: напиши боту /start.' : 'Все в расчёте.', [], null, 'Назад');
+    return;
+  }
+  const box = document.createElement('div');
+  box.className = 'debts';
+  const list = el('div', 'list', box), marked = new Set();
+  let close = null;
+  const paint = () => {
+    close.disabled = !marked.size;
+    close.textContent = marked.size ? 'Должок закрыт (' + marked.size + ')' : 'Отметь, что уже вернули';
+  };
+  const more = (all, shown) => { if (all > shown) el('small', '', list).textContent = 'И ещё ' + (all - shown) + ': покажу после этих.'; };
+  if (debts.d.length) {
+    el('h3', '', list).textContent = 'Тебе должны';
+    debts.d.forEach(item => {
+      const row = debtRow(list, item, 'button');
+      row.setAttribute('aria-pressed', 'false');
+      el('i', '', row);
+      row.onclick = () => {
+        marked.has(item[0]) ? marked.delete(item[0]) : marked.add(item[0]);
+        row.setAttribute('aria-pressed', marked.has(item[0]));
+        paint();
+      };
+    });
+    more(due, debts.d.length);
+    close = el('button', 'on', box);
+    close.onclick = () => { $('pick').classList.remove('show'); settle([...marked]); };
+    paint();
+  }
+  if (debts.o.length) {
+    el('h3', '', list).textContent = 'За тобой';
+    debts.o.forEach(item => debtRow(list, item, 'div'));
+    more(owe, debts.o.length);
+  }
+  sheet('Должки', debts.d.length ? 'Закрыть должок может тот, кому должны.' : 'Отметит тот, кому ты должен.', [], box, 'Назад');
+}
+
+// Бот запишет и пришлёт обоим новые цифры; приложение при этом закрывается.
+function settle(ids) {
+  debts.d = debts.d.filter(item => !ids.includes(item[0]));
+  due = Math.max(0, due - ids.length);
+  stats();
+  if (inTelegram) tg.sendData(JSON.stringify({ settle: ids }));
+}
+$('owe').onclick = $('due').onclick = showDebts;
+
 // Одному можно всегда; с другом — когда бот открыл карточный стол (g=1).
 $('cards').onclick = () => sheet('Дурак', withCards ? 'Как играем?' : 'Как играем? Стол на двоих скоро откроется.', [
   ['Играть одному, с трактирщиком', openTable, true],

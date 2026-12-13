@@ -5,12 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Таверна «Должок»</title>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Rubik:wght@400;500;700;800&family=Russo+One&family=Ruslan+Display&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Rubik:wght@400;500;700;800&family=Russo+One&family=Yeseva+One&family=Philosopher:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
+  :root { --title:'Yeseva One', serif; --ui:'Philosopher', Georgia, serif; }
+  .sign .name { font-family:var(--title); }
+  .sign .sub { font-family:var(--ui); }
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
   html, body { height:100%; overflow:hidden; background:#150c06; }
-  body { font-family:Rubik, -apple-system, sans-serif; color:#fff; user-select:none; -webkit-user-select:none; }
+  body { font-family:var(--ui); color:#fff; user-select:none; -webkit-user-select:none; }
   img { display:block; -webkit-user-drag:none; pointer-events:none; }
   button { font:inherit; color:inherit; border:0; background:none; cursor:pointer; }
   #app { position:relative; margin:0 auto; overflow:hidden; }
@@ -20,7 +23,7 @@
   .sign svg.swing { animation:swing 1.6s ease-out; }
   @keyframes swing { 0% { transform:rotate(0); } 18% { transform:rotate(3.2deg); } 40% { transform:rotate(-2.4deg); } 62% { transform:rotate(1.4deg); } 82% { transform:rotate(-.6deg); } 100% { transform:rotate(0); } }
   .tabs { position:absolute; left:8px; right:8px; display:flex; gap:5px; z-index:2; }
-  .tabs button { flex:1 1 auto; height:34px; font:700 13px Oswald, sans-serif; letter-spacing:.3px; color:#ffe7b0; background:rgba(40,20,6,.82); border:1.5px solid rgba(217,162,74,.65); border-radius:10px; }
+  .tabs button { flex:1 1 auto; height:34px; font:700 13.5px var(--ui); letter-spacing:.3px; color:#ffe7b0; background:rgba(40,20,6,.82); border:1.5px solid rgba(217,162,74,.65); border-radius:10px; }
   .tabs button.on { color:#3a2200; background:linear-gradient(#ffe27a, #ffb81f); border-color:#7a3f00; box-shadow:0 3px 0 #7a3f00; }
   .dots { position:absolute; left:0; right:0; display:flex; justify-content:center; gap:7px; }
   .dots i { width:7px; height:7px; border-radius:50%; background:rgba(60,30,10,.45); }
@@ -34,24 +37,24 @@
   .item .shadow { position:absolute; left:50%; transform:translateX(-50%); height:9px; border-radius:50%; background:radial-gradient(closest-side, rgba(0,0,0,.65), transparent); }
   .item img { position:absolute; left:50%; transform:translateX(-50%); transition:transform .18s; }
   .item.on img { transform:translateX(-50%) translateY(-5px) scale(1.04); }
-  .tag { position:absolute; left:50%; transform:translateX(-50%) rotate(-1.5deg); max-width:100%; white-space:nowrap; text-align:center; font:700 11px/1.15 Oswald, sans-serif; color:#4a2a0e; background:#f6e2b3; border:1.5px solid #7a4a1f; border-radius:4px; padding:2px 6px; box-shadow:0 3px 6px rgba(0,0,0,.45); }
+  .tag { position:absolute; left:50%; transform:translateX(-50%) rotate(-1.5deg); max-width:100%; white-space:nowrap; text-align:center; font:700 11.5px/1.15 var(--ui); color:#4a2a0e; background:#f6e2b3; border:1.5px solid #7a4a1f; border-radius:4px; padding:2px 6px; box-shadow:0 3px 6px rgba(0,0,0,.45); }
   .tag small { display:block; font-size:9.5px; font-weight:500; opacity:.75; }
   .item.on .tag { background:linear-gradient(#ffe27a, #ffb81f); }
   .counter { position:absolute; left:50%; transform:translateX(-50%); transform-origin:50% 100%; }
   .counter img { filter:brightness(1.25) saturate(1.08) drop-shadow(0 0 14px rgba(255,190,60,.7)) drop-shadow(0 8px 6px rgba(0,0,0,.5)); }
   .hint { position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:13px; color:#ffe7b0; text-shadow:0 2px 5px #000; }
-  .stat { position:absolute; width:86px; height:66px; border-radius:14px; background:linear-gradient(#8a5424, #5a3010 55%, #3d1f08); border:2.5px solid #2a1507; box-shadow:inset 0 0 0 2px #d9a24a, inset 0 3px 0 3px rgba(255,235,180,.18), 0 5px 0 #2a1507, 0 9px 14px rgba(0,0,0,.45); }
+  .stat { position:absolute; width:96px; height:66px; border-radius:14px; background:linear-gradient(#8a5424, #5a3010 55%, #3d1f08); border:2.5px solid #2a1507; box-shadow:inset 0 0 0 2px #d9a24a, inset 0 3px 0 3px rgba(255,235,180,.18), 0 5px 0 #2a1507, 0 9px 14px rgba(0,0,0,.45); }
   .stat svg { position:absolute; left:50%; top:-19px; width:34px; height:34px; margin-left:-17px; filter:drop-shadow(0 3px 2px rgba(0,0,0,.5)); }
   .stat b { position:absolute; left:0; right:0; top:13px; text-align:center; font:400 27px/32px "Russo One", sans-serif; color:#fff4cf; text-shadow:-2px 0 #2a1507, 2px 0 #2a1507, 0 -2px #2a1507, 0 2px #2a1507, 0 4px 3px rgba(0,0,0,.5); }
-  .stat span { position:absolute; left:-5px; right:-5px; bottom:-7px; height:19px; display:flex; align-items:center; justify-content:center; white-space:nowrap; font:700 10.5px Oswald, sans-serif; letter-spacing:.6px; color:#fff; border:2px solid #2a1507; border-radius:5px; text-shadow:0 1px 1px rgba(0,0,0,.6); }
+  .stat span { position:absolute; left:-4px; right:-4px; bottom:-7px; height:19px; display:flex; align-items:center; justify-content:center; white-space:nowrap; font:700 11px var(--ui); letter-spacing:.3px; color:#fff; border:2px solid #2a1507; border-radius:5px; text-shadow:0 1px 1px rgba(0,0,0,.6); }
   #owe span { background:linear-gradient(#e2503a, #a8261d); }
   #due span { background:linear-gradient(#5fae3c, #2f7420); }
-  .gold { position:absolute; left:18px; right:18px; bottom:calc(16px + env(safe-area-inset-bottom)); height:56px; border-radius:18px; display:flex; align-items:center; justify-content:center; font:400 19px "Russo One", sans-serif; color:#4a2500; background:linear-gradient(#ffe27a, #ffb81f 55%, #f59a00); border:3px solid #7a3f00; box-shadow:0 5px 0 #7a3f00, inset 0 3px 0 #fff3b8, 0 10px 20px rgba(0,0,0,.4); z-index:3; }
+  .gold { position:absolute; left:18px; right:18px; bottom:calc(16px + env(safe-area-inset-bottom)); height:56px; border-radius:18px; display:flex; align-items:center; justify-content:center; font:700 20px var(--ui); color:#4a2500; background:linear-gradient(#ffe27a, #ffb81f 55%, #f59a00); border:3px solid #7a3f00; box-shadow:0 5px 0 #7a3f00, inset 0 3px 0 #fff3b8, 0 10px 20px rgba(0,0,0,.4); z-index:3; }
   .gold:active { transform:translateY(3px); box-shadow:0 2px 0 #7a3f00, inset 0 3px 0 #fff3b8; }
   .gold:disabled { filter:grayscale(.75) brightness(.75); }
 
   #go { flex-direction:column; line-height:1.15; }
-  #go small { font:500 11px Rubik, sans-serif; opacity:.75; }
+  #go small { font:700 11.5px var(--ui); opacity:.75; }
   #go.has-people { left:76px; }
   #go.has-cards { right:76px; }
   .side { position:absolute; bottom:calc(18px + env(safe-area-inset-bottom)); width:50px; height:52px; border-radius:16px; z-index:3; display:none; align-items:center; justify-content:center; color:#ffe7b0; background:linear-gradient(#6b4019, #45260c); border:2px solid #d9a24a; box-shadow:0 5px 0 #2a1507; }
@@ -61,25 +64,25 @@
   .pick { position:absolute; inset:0; z-index:20; display:none; align-items:flex-end; background:rgba(10,6,3,.6); }
   .pick.show { display:flex; }
   .pick-sheet { width:100%; max-height:80%; overflow:auto; padding:18px 20px calc(18px + env(safe-area-inset-bottom)); border-radius:22px 22px 0 0; background:linear-gradient(#4a2c12, #2a1808); border-top:3px solid #d9a24a; color:#ffe7b0; text-align:center; }
-  .pick-sheet h2 { font:400 19px "Russo One", sans-serif; margin-bottom:6px; }
+  .pick-sheet h2 { font:700 20px var(--ui); margin-bottom:6px; }
   .pick-sheet p { font-size:13px; opacity:.75; margin-bottom:8px; }
   .pick-sheet button { display:block; width:100%; margin-top:10px; padding:14px; border-radius:14px; font-size:16px; font-weight:700; background:#f6e2b3; color:#3a2200; border:2px solid #7a4a1f; }
   .pick-sheet button.on { background:linear-gradient(#ffe27a, #ffb81f); }
   .pick-sheet button.plain { background:transparent; color:#ffe7b0; border-color:rgba(217,162,74,.5); font-weight:500; }
   .pick-sheet button:disabled { opacity:.5; }
   .pick-sheet .cats { display:flex; gap:5px; margin-top:4px; }
-  .pick-sheet .cats button { flex:1 1 auto; width:auto; margin:0; padding:8px 4px; font:700 13px Oswald, sans-serif; color:#ffe7b0; background:rgba(0,0,0,.3); border:1.5px solid rgba(217,162,74,.6); border-radius:10px; }
+  .pick-sheet .cats button { flex:1 1 auto; width:auto; margin:0; padding:8px 4px; font:700 13.5px var(--ui); color:#ffe7b0; background:rgba(0,0,0,.3); border:1.5px solid rgba(217,162,74,.6); border-radius:10px; }
   .pick-sheet .cats button.sel { color:#3a2200; background:linear-gradient(#ffe27a, #ffb81f); border-color:#7a3f00; }
   .pick-sheet .tiles { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); grid-auto-rows:112px; gap:7px; align-content:start; height:min(232px, 32vh); overflow-y:auto; margin-top:10px; padding:2px; }
-  .pick-sheet .tiles button { display:flex; flex-direction:column; align-items:center; margin:0; padding:6px 2px 4px; font:700 10.5px/1.15 Oswald, sans-serif; color:#ffe7b0; background:rgba(246,226,179,.1); border:1.5px solid rgba(217,162,74,.35); border-radius:12px; }
+  .pick-sheet .tiles button { display:flex; flex-direction:column; align-items:center; margin:0; padding:6px 2px 4px; font:700 11px/1.15 var(--ui); color:#ffe7b0; background:rgba(246,226,179,.1); border:1.5px solid rgba(217,162,74,.35); border-radius:12px; }
   .pick-sheet .tiles img { height:64px; margin-bottom:5px; }
-  .pick-sheet .tiles small { font:500 9px Rubik, sans-serif; opacity:.7; }
+  .pick-sheet .tiles small { font:700 9.5px var(--ui); opacity:.7; }
   .pick-sheet .tiles button.sel { background:rgba(255,200,60,.28); border-color:#ffd24a; box-shadow:0 0 10px rgba(255,190,40,.7); }
   .win { position:absolute; inset:0; display:none; overflow:hidden; z-index:10; background:radial-gradient(circle at 50% 40%, #8a5a18, #2a1606 62%, #140a02); }
   .win.show { display:block; animation:fade .25s; }
   .rays { position:absolute; left:50%; top:40%; width:1100px; height:1100px; margin:-550px 0 0 -550px; border-radius:50%; background:repeating-conic-gradient(rgba(255,212,100,.26) 0 7deg, transparent 7deg 18deg); -webkit-mask:radial-gradient(circle, #000 15%, transparent 52%); mask:radial-gradient(circle, #000 15%, transparent 52%); animation:spin 40s linear infinite; }
   .conf { position:absolute; top:-20px; border-radius:2px; animation:fall linear infinite; }
-  .rib { position:absolute; top:6%; left:22px; right:22px; text-align:center; font:400 27px/1.15 "Russo One", sans-serif; color:#3a2200; background:linear-gradient(#ffe27a, #ffb81f); border-radius:14px; padding:12px 6px; border:3px solid #7a3f00; box-shadow:0 6px 0 #7a3f00; transform:rotate(-2deg); animation:drop .45s cubic-bezier(.3,1.6,.5,1) both; }
+  .rib { position:absolute; top:6%; left:22px; right:22px; text-align:center; font:700 28px/1.15 var(--ui); color:#3a2200; background:linear-gradient(#ffe27a, #ffb81f); border-radius:14px; padding:12px 6px; border:3px solid #7a3f00; box-shadow:0 6px 0 #7a3f00; transform:rotate(-2deg); animation:drop .45s cubic-bezier(.3,1.6,.5,1) both; }
   .hero { position:absolute; top:22%; left:0; right:0; height:40%; display:flex; justify-content:center; }
   .hero img { height:100%; filter:brightness(1.3) drop-shadow(0 0 26px #ffc14d) drop-shadow(0 14px 12px rgba(0,0,0,.5)); animation:rise .55s cubic-bezier(.3,1.5,.5,1) both; }
   .plus { position:absolute; top:24%; right:9%; width:70px; height:70px; border-radius:50%; background:#e2452f; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:800; border:4px solid #fff; animation:drop .4s .35s cubic-bezier(.3,1.8,.5,1) both; }
@@ -100,22 +103,29 @@
 <div id="app">
   <img id="bg" src="img/bg.jpg" alt="">
   <div class="sign" id="sign" data-sound="knock">
-    <svg viewBox="0 0 300 116" role="img" aria-label="Таверна «Должок»">
+    <svg viewBox="0 0 320 136" role="img" aria-label="Таверна «Должок»">
       <defs>
-        <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ad6d2e"/><stop offset=".5" stop-color="#7c4519"/><stop offset="1" stop-color="#522b0d"/></linearGradient>
-        <linearGradient id="goldText" gradientUnits="userSpaceOnUse" x1="0" y1="50" x2="0" y2="92"><stop offset="0" stop-color="#fff8cc"/><stop offset=".5" stop-color="#ffcd35"/><stop offset="1" stop-color="#ee8a00"/></linearGradient>
+        <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b57634"/><stop offset=".5" stop-color="#83491b"/><stop offset="1" stop-color="#4e280c"/></linearGradient>
+        <linearGradient id="goldText" gradientUnits="userSpaceOnUse" x1="0" y1="78" x2="0" y2="118"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffd23d"/><stop offset="1" stop-color="#ea8400"/></linearGradient>
       </defs>
       <g fill="none" stroke="#1d130b" stroke-width="3.5">
-        <ellipse cx="44" cy="5" rx="4.5" ry="8"/><ellipse cx="44" cy="17" rx="2" ry="8"/><ellipse cx="44" cy="29" rx="4.5" ry="8"/>
-        <ellipse cx="256" cy="5" rx="4.5" ry="8"/><ellipse cx="256" cy="17" rx="2" ry="8"/><ellipse cx="256" cy="29" rx="4.5" ry="8"/>
+        <ellipse cx="56" cy="6" rx="4.5" ry="8"/><ellipse cx="56" cy="19" rx="2" ry="8"/><ellipse cx="56" cy="32" rx="4.5" ry="8"/>
+        <ellipse cx="264" cy="6" rx="4.5" ry="8"/><ellipse cx="264" cy="19" rx="2" ry="8"/><ellipse cx="264" cy="32" rx="4.5" ry="8"/>
       </g>
-      <path d="M16 36Q150 24 284 36L293 101Q150 113 7 101Z" fill="url(#wood)" stroke="#2a1507" stroke-width="5" stroke-linejoin="round"/>
-      <path d="M23 43Q150 32 277 43L284 95Q150 106 16 95Z" fill="none" stroke="#e0ab52" stroke-width="2"/>
-      <path d="M30 56q40-6 74 0M196 52q34 5 70-1M38 84q52 6 90 0M180 88q40-5 76 1" fill="none" stroke="#3a1d06" stroke-width="1.5" opacity=".45"/>
-      <g fill="#c9c2b4" stroke="#2a1507" stroke-width="2"><circle cx="29" cy="50" r="4.5"/><circle cx="271" cy="50" r="4.5"/><circle cx="24" cy="89" r="4.5"/><circle cx="276" cy="89" r="4.5"/></g>
-      <path d="M86 16h128l-11 13 11 13H86l11-13z" fill="#b32d22" stroke="#2a0a05" stroke-width="3" stroke-linejoin="round"/>
-      <text x="150" y="34.5" text-anchor="middle" font-family="'Russo One', sans-serif" font-size="15" letter-spacing="3" fill="#ffe9b8">ТАВЕРНА</text>
-      <text x="150" y="89" text-anchor="middle" font-family="'Ruslan Display', 'Russo One', serif" font-size="47" fill="url(#goldText)" stroke="#3b1800" stroke-width="7" stroke-linejoin="round" paint-order="stroke">Должок</text>
+      <path d="M20 46Q90 31 160 34q70-3 140 12l7 28-8 10 9 33q-78 17-148 14-70 3-148-14l9-33-8-10z" fill="url(#wood)" stroke="#2a1507" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M28 54Q95 40 160 43q65-3 132 11l7 55q-70 14-139 12-69 2-139-12z" fill="none" stroke="#e8b45a" stroke-width="2"/>
+      <path d="M20 82q70-9 140-6t140 6M36 66q30-5 58 0M230 100q28 3 52-2M44 108q40 5 68 1" fill="none" stroke="#3a1d06" stroke-width="1.6" opacity=".45"/>
+      <g><path d="M20 46l40-8-3 12-23 5-4 22-13-3z" fill="#55555d" stroke="#16120e" stroke-width="3" stroke-linejoin="round"/><path d="M12 117l5-27 12 3-2 18 24 4-2 12z" fill="#55555d" stroke="#16120e" stroke-width="3" stroke-linejoin="round"/><g fill="#e8e0cc" stroke="#16120e" stroke-width="1.2"><circle cx="27" cy="51" r="3"/><circle cx="47" cy="45" r="3"/><circle cx="22" cy="65" r="3"/><circle cx="21" cy="101" r="3"/><circle cx="21" cy="115" r="3"/><circle cx="39" cy="120" r="3"/></g></g><g transform="matrix(-1 0 0 1 320 0)"><path d="M20 46l40-8-3 12-23 5-4 22-13-3z" fill="#55555d" stroke="#16120e" stroke-width="3" stroke-linejoin="round"/><path d="M12 117l5-27 12 3-2 18 24 4-2 12z" fill="#55555d" stroke="#16120e" stroke-width="3" stroke-linejoin="round"/><g fill="#e8e0cc" stroke="#16120e" stroke-width="1.2"><circle cx="27" cy="51" r="3"/><circle cx="47" cy="45" r="3"/><circle cx="22" cy="65" r="3"/><circle cx="21" cy="101" r="3"/><circle cx="21" cy="115" r="3"/><circle cx="39" cy="120" r="3"/></g></g>
+      <g transform="translate(130 24)"><path d="M2 2C-12-12-30-8-36 4c12 4 26 6 38-2z" fill="#5f9434" stroke="#1f3a10" stroke-width="2.5" stroke-linejoin="round"/><path d="M-32 4Q-18-1-2 2" fill="none" stroke="#1f3a10" stroke-width="1.5"/><ellipse cx="-4" cy="11" rx="10" ry="14" fill="#a9c944" stroke="#2f4a10" stroke-width="2.5"/><path d="M-13 7q9 7 18 0M-13 14q9 7 18 0M-10 21q6 4 12 0" fill="none" stroke="#2f4a10" stroke-width="1.7"/></g><g transform="matrix(-1 0 0 1 190 24)"><path d="M2 2C-12-12-30-8-36 4c12 4 26 6 38-2z" fill="#5f9434" stroke="#1f3a10" stroke-width="2.5" stroke-linejoin="round"/><path d="M-32 4Q-18-1-2 2" fill="none" stroke="#1f3a10" stroke-width="1.5"/><ellipse cx="-4" cy="11" rx="10" ry="14" fill="#a9c944" stroke="#2f4a10" stroke-width="2.5"/><path d="M-13 7q9 7 18 0M-13 14q9 7 18 0M-10 21q6 4 12 0" fill="none" stroke="#2f4a10" stroke-width="1.7"/></g>
+      <g transform="translate(137 -2) scale(1.2)">
+        <path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#2a1507" stroke-width="7"/><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#f3d488" stroke-width="3"/>
+        <path d="M8 13h20v21a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="#ffb31f" stroke="#2a1507" stroke-width="2.4"/><path d="M13 19v13M18 19v13M23 19v13" stroke="#e48a00" stroke-width="2" stroke-linecap="round"/>
+        <path d="M8 15c-4-1-4-8 2-8 1-5 9-6 11-2 4-3 10 0 8 4 3 2 2 7-2 6-1 5-4 7-6 2-2 2-6 2-7 0-1 3-6 3-6 0z" fill="#fffaf0" stroke="#2a1507" stroke-width="2.2" stroke-linejoin="round"/>
+      </g>
+      <path d="M88 48h144l-12 11 12 11H88l12-11z" fill="#b32d22" stroke="#2a0a05" stroke-width="3" stroke-linejoin="round"/>
+      <text class="sub" x="161" y="64.5" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="5" fill="#ffe9b8">ТАВЕРНА</text>
+      <text class="name" x="160" y="113" text-anchor="middle" font-size="50" fill="url(#goldText)" stroke="#3b1800" stroke-width="8" stroke-linejoin="round" paint-order="stroke">Должок</text>
+      <g fill="#ffd23d" stroke="#3b1800" stroke-width="2"><path d="M46 90l7 9-7 9-7-9zM274 90l7 9-7 9-7-9z"/></g>
     </svg>
   </div>
   <div class="tabs" id="tabs"></div>
@@ -237,8 +247,9 @@ function layout() {
   app.style.height = vh + 'px';
   Object.assign($('bg').style, { width: 756 * u + 'px', height: 1344 * u + 'px', left: (W - 756 * u) / 2 + 'px' });
   $('sign').style.width = Math.min(W - 108, 480 * u) + 'px';
-  $('tabs').style.top = 196 * u + 'px';
-  $('dots').style.top = Math.max(196 * u + 41, 282 * u) + 'px';
+  const tabsTop = Math.max(196 * u, Math.min(W - 108, 480 * u) * 136 / 320);
+  $('tabs').style.top = tabsTop + 'px';
+  $('dots').style.top = Math.max(tabsTop + 41, 282 * u) + 'px';
   Object.assign($('hint').style, { top: counterBase - 90 * u + 'px' });
   $('owe').style.cssText = 'left:14px;top:' + (counterBase - 64) + 'px';
   $('due').style.cssText = 'right:14px;top:' + (counterBase - 64) + 'px';

@@ -124,15 +124,15 @@ const EMBLEMS = {
 const LABELS = { J: 'В', Q: 'Д', K: 'К', A: 'Т' };
 const ink = s => s === 'h' || s === 'd' ? '#b32d22' : '#2a1a10';
 // Достоинство и масть крупно в левом верхнем углу: в веере и под другой картой виден именно он,
-// поэтому картинка сдвинута вправо и на этот угол не наезжает. Козыри нарисованы на золоте.
+// поэтому картинка сдвинута вправо и на этот угол не наезжает. Козыри выглядят как все карты:
+// какая масть козырная, показывает значок на колоде.
 function faceSvg(card) {
   const rank = card.slice(0, -1), s = card.slice(-1), label = LABELS[rank] || rank;
-  const trump = !!state && s === state.trump;
   const corner = `<text x="13" y="21" text-anchor="middle" font-size="${rank === '10' ? 19 : 23}" fill="${ink(s)}">${label}</text>${pip(s, 13, 33, .9)}`;
   let middle = pip(s, 37, 58, 1.75);
   if (EMBLEMS[rank]) middle = `<g transform="translate(38 30) scale(.72) translate(-31 -36)">${EMBLEMS[rank]}</g>` + pip(s, 37, 63, 1.2);
   if (rank === 'A') middle = '<circle cx="37" cy="56" r="17.5" fill="none" stroke="#c98a20" stroke-width="2.5" stroke-dasharray="6 3"/>' + pip(s, 37, 56, 1.65);
-  return `<svg viewBox="0 0 60 86"><rect x="1" y="1" width="58" height="84" rx="7" fill="${trump ? '#ffdc74' : '#fbf0d4'}" stroke="${trump ? '#8a5a00' : '#3a2408'}" stroke-width="2"/><rect x="4" y="4" width="52" height="78" rx="5" fill="none" stroke="${trump ? '#fff6cc' : '#d9a24a'}" stroke-width="${trump ? 2.2 : 1}"/>${middle}${corner}</svg>`;
+  return `<svg viewBox="0 0 60 86"><rect x="1" y="1" width="58" height="84" rx="7" fill="#fbf0d4" stroke="#3a2408" stroke-width="2"/><rect x="4" y="4" width="52" height="78" rx="5" fill="none" stroke="#d9a24a"/>${middle}${corner}</svg>`;
 }
 // Крупный значок козыря на колоде: виден всю партию, и когда колода кончилась.
 const trumpMark = s => `<svg viewBox="0 0 60 86"><circle cx="30" cy="35" r="24.5" fill="#2a1507"/><circle cx="30" cy="35" r="22" fill="#fbf0d4" stroke="#ffc933" stroke-width="3.5"/>${pip(s, 30, 35, 1.65)}<rect x="5" y="58" width="50" height="15" rx="7.5" fill="#2a1507" stroke="#ffc933" stroke-width="1.5"/><text x="30" y="69" text-anchor="middle" font-size="11" fill="#ffe7b0">козырь</text></svg>`;

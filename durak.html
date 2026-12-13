@@ -26,12 +26,13 @@
   .round { position:absolute; top:10px; left:10px; z-index:6; width:38px; height:38px; border-radius:50%; border:1.5px solid #d9a24a; background:rgba(40,20,6,.85); display:flex; align-items:center; justify-content:center; }
   /* Стол: серединка тянется под любой экран, резная рамка с уголками накладывается поверх без искажений. */
   #table { position:relative; flex:1; min-height:0; display:flex; flex-direction:column; margin:0 4px 4px; border-radius:9px; background:#4a2a10 url(img/table-center.jpg) center/cover; box-shadow:0 -4px 22px rgba(0,0,0,.6); }
-  #table::before { content:""; position:absolute; inset:0; pointer-events:none; border:30px solid transparent; border-image:url(img/table-frame.webp) 120 / 30px stretch; }
+  #table::before { content:""; position:absolute; inset:0; pointer-events:none; border:30px solid transparent; border-image:url(img/table-frame.webp?v=2) 120 / 30px stretch; }
   #table > * { position:relative; }
   #info { flex:none; height:calc(var(--cw) * 1.43 + 34px); display:flex; justify-content:space-between; align-items:center; padding:22px 25px 0; }
   #deck { position:relative; width:calc(var(--cw) * 1.75); height:calc(var(--cw) * 1.43); }
   #deck .suit { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:12px; opacity:.85; }
-  #stake { display:flex; align-items:center; gap:8px; max-width:56%; padding:8px 12px; border-radius:12px; background:#f6e2b3; color:#4a2a0e; border:2px solid #7a4a1f; transform:rotate(1.5deg); box-shadow:0 5px 10px rgba(0,0,0,.45); font-size:14px; line-height:1.15; }
+  #stake { display:flex; align-items:center; gap:8px; max-width:58%; padding:8px 12px; border-radius:12px; background:#f6e2b3; color:#4a2a0e; border:2px solid #7a4a1f; transform:rotate(1.5deg); box-shadow:0 5px 10px rgba(0,0,0,.45); font-size:14px; line-height:1.15; }
+  #stake, #status, #over h1, #over p { text-wrap:balance; }
   #stake img { height:58px; }
   #stake small { display:block; font-size:10.5px; letter-spacing:1px; color:#a8261d; }
   #field { flex:1; min-height:0; margin:0 16px; }
@@ -39,16 +40,22 @@
   #actions { flex:none; height:62px; display:flex; gap:10px; justify-content:center; align-items:center; }
   .gold { min-width:150px; height:46px; padding:0 20px; border-radius:15px; font-size:19px; color:#4a2500; background:linear-gradient(#ffe27a, #ffb81f 55%, #f59a00); border:3px solid #7a3f00; box-shadow:0 4px 0 #7a3f00, inset 0 3px 0 #fff3b8; }
   .gold.dark { color:#ffe7b0; background:linear-gradient(#8a5424, #4c2809); border-color:#2a1507; box-shadow:0 4px 0 #2a1507, inset 0 0 0 1.5px #d9a24a; }
-  #hand { position:relative; flex:none; height:calc(var(--cw) * 1.43 + 34px + env(safe-area-inset-bottom)); }
+  #hand { position:relative; flex:none; height:calc(var(--cw) * 1.43 + 34px + var(--safe, env(safe-area-inset-bottom))); }
   #layer { position:absolute; inset:0; pointer-events:none; z-index:4; }
-  .card { position:absolute; left:0; top:0; width:var(--cw); height:calc(var(--cw) * 1.4333); transform-origin:50% 50%; transition:transform .28s cubic-bezier(.2,.8,.3,1), opacity .28s, filter .2s; }
+  .card { position:absolute; left:0; top:0; width:var(--cw); height:calc(var(--cw) * 1.4333); transform-origin:50% 50%; transition:transform .28s cubic-bezier(.2,.8,.3,1), opacity .28s; border-radius:13.3% / 9.3%; }
   .card svg, #fan svg { display:block; width:100%; height:100%; }
-  .card svg { filter:drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
+  .card svg { border-radius:inherit; box-shadow:0 3px 5px rgba(0,0,0,.45); }
   .card text { font-family:var(--ui); }
   .card.tap { pointer-events:auto; cursor:pointer; }
-  .card.dim { filter:brightness(.62) saturate(.7); }
-  .card.sel svg, .card.aim svg { filter:drop-shadow(0 0 7px #ffd24a) drop-shadow(0 0 3px #ffd24a); }
-  .card.shake svg { animation:shake .3s; }
+  /* Без CSS-фильтров: из-за них iPhone закрашивал соседние карты кусками стола. */
+  .card::after { content:""; position:absolute; inset:0; border-radius:inherit; background:#1c1004; opacity:0; pointer-events:none; transition:opacity .2s; }
+  .card.dim::after { opacity:.42; }
+  .card.sel svg, .card.aim svg { box-shadow:0 0 11px 4px #ffd24a; }
+  .card.flip svg { animation:flip .2s ease-out; }
+  @keyframes flip { from { transform:scaleX(.12); } }
+  .card.riffle svg { animation:riffle .34s ease-in-out .08s 3; }
+  @keyframes riffle { 50% { transform:translateX(calc(var(--dir) * 36%)) rotate(calc(var(--dir) * 8deg)); } }
+  .card.shake svg, .card.shake::after { animation:shake .3s; }
   @keyframes shake { 25% { transform:translateX(-4px); } 75% { transform:translateX(4px); } }
   #over { position:absolute; inset:0; z-index:12; display:none; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:24px; text-align:center; background:radial-gradient(circle at 50% 38%, rgba(120,75,20,.93), rgba(24,13,4,.97) 75%); }
   #over.show { display:flex; animation:appear .4s ease-out; }
@@ -76,17 +83,20 @@
   <div id="layer"></div>
   <div id="over"></div>
 </div>
+<script src="typo.js"></script>
 <script src="drinks.js"></script>
-<script src="audio.js?v=3"></script>
+<script src="audio.js?v=4"></script>
 <script src="solo.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const el = (tag, cls, parent) => { const n = document.createElement(tag); if (cls) n.className = cls; if (parent) parent.appendChild(n); return n; };
 const params = new URLSearchParams(location.search);
 const solo = params.has('solo');
-const tg = window.Telegram && window.Telegram.WebApp;
+const home = params.has('embed') && window.parent !== window ? window.parent : null;   // стол открыт поверх таверны
+if (home) document.documentElement.style.setProperty('--safe', (Number(params.get('sb')) || 0) + 'px');
+const tg = (home || window).Telegram && (home || window).Telegram.WebApp;
 const inTelegram = !!tg && tg.platform !== 'unknown';
-if (inTelegram) {
+if (inTelegram && !home) {
   tg.ready(); tg.expand();
   if (tg.isVersionAtLeast('6.1')) { tg.setHeaderColor('#2a1808'); tg.setBackgroundColor('#150c06'); }
   if (tg.isVersionAtLeast('7.7')) tg.disableVerticalSwipes();
@@ -162,6 +172,7 @@ function drawFan(count) {
     card.innerHTML = BACK;
     card.style.cssText = `left:${w / 2 - 18 + k * step}px;top:${Math.abs(k) * 1.2}px;transform:rotate(${-k * 3}deg)`;
   }
+  if (count <= 0) return;
   const badge = el('b', '', fan);
   badge.textContent = count;
   badge.style.left = Math.min(w - 40, w / 2 + (shown - 1) / 2 * step + 24) + 'px';
@@ -177,14 +188,15 @@ function hint(s) {
   return text;
 }
 
-function render() {
+// theirs: карты, которые с прошлого положения ушли сопернику.
+function render(theirs) {
   const s = state;
   if (!s) return;
   const cw = cardWidth(), ch = cw * 1.4333, keep = new Set();
   if (selected && !s.playable.includes(selected)) selected = null;
   $('who').textContent = s.opponent;
   $('dot').className = s.opponentHere ? 'on' : '';
-  drawFan(s.opponentCards);
+  drawFan(s.opponentCards - oppWaiting);
 
   // Ставка.
   const stake = $('stake');
@@ -196,8 +208,11 @@ function render() {
     el('small', '', text).textContent = 'НА КОНУ';
     el('span', '', text).textContent = s.stake.name;
   } else {
-    el('span', '', stake).textContent = solo ? 'Разминка с трактирщиком' : 'Свободная игра';
+    const text = el('div', '', stake);
+    el('small', '', text).textContent = solo ? 'РАЗМИНКА' : 'БЕЗ СТАВКИ';
+    el('span', '', text).textContent = solo ? 'с трактирщиком' : 'Свободная игра';
   }
+  hug(stake.querySelector('div'));
 
   const fan = rectOf($('fan')), deck = rectOf($('deck')), hand = $('hand'), myTurn = s.playable.length > 0 || s.canTake || s.canDone;
   const fromOpponent = { x: fan.x + fan.w / 2 - cw / 2, y: fan.y - 10, k: .55 };
@@ -213,7 +228,8 @@ function render() {
     keep.add(s.trumpCard);
     if (s.deck > 1) {
       const pile = place('_deck', BACK, null, { x: atDeck.x, y: atDeck.y, z: 2 });
-      pile.querySelector('svg').style.filter = `drop-shadow(${Math.min(4, s.deck / 6)}px ${Math.min(4, s.deck / 6)}px 0 #3a0d08) drop-shadow(0 4px 4px rgba(0,0,0,.4))`;
+      const depth = Math.min(4, s.deck / 6);                  // толщина стопки
+      pile.querySelector('svg').style.boxShadow = `${depth}px ${depth}px 0 #3a0d08, 0 5px 8px rgba(0,0,0,.45)`;
       let count = pile.querySelector('b');
       if (!count) count = el('b', '', pile);
       count.style.cssText = 'position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);padding:0 8px;border-radius:9px;background:#2a1507;font-weight:400;font-size:13px';
@@ -224,7 +240,7 @@ function render() {
 
   // Рука.
   const rows = s.hand.length > 10 ? 2 : 1;
-  hand.style.height = `calc(${ch + 34 + (rows - 1) * ch * .55}px + env(safe-area-inset-bottom))`;
+  hand.style.height = `calc(${ch + 34 + (rows - 1) * ch * .55}px + var(--safe, env(safe-area-inset-bottom)))`;
   const zone = rectOf(hand), field = rectOf($('field')), perRow = Math.ceil(s.hand.length / rows);
 
   // Стол.
@@ -259,22 +275,28 @@ function render() {
       cls: 'tap' + (myTurn && !can ? ' dim' : '') + (card === selected ? ' sel' : ''),
     };
     pose.click = () => play(card);
-    place(card, faceSvg(card), atDeck, pose);
+    if (waiting.has(card)) { if (cards.has(card)) keep.add(card); return; }   // место в веере держим, карта ещё в колоде
+    const faceDown = arriving.delete(card) && !cards.has(card);
+    const node = place(card, faceDown ? BACK : faceSvg(card), atDeck, pose);
+    if (faceDown) later(260, () => { node.innerHTML = faceSvg(card); node.classList.add('flip'); });
     keep.add(card);
   });
 
-  // Ушедшие со стола карты улетают: в отбой вправо или в руку соперника.
+  // Ушедшие со стола карты улетают: битые в отбой вправо, забранные к сопернику.
   for (const [key, node] of cards) {
     if (keep.has(key)) continue;
     cards.delete(key);
     node.onclick = null;
+    if (key === '_deck') { node.remove(); continue; }
     node.className = 'card';
     node.style.opacity = 0;
-    node.style.transform = `translate(${$('app').clientWidth + 20}px, ${rectOf($('field')).y}px) rotate(40deg) scale(.7)`;
+    node.style.transform = theirs && theirs.has(key) ? `translate(${fromOpponent.x}px, ${fromOpponent.y}px) scale(.55)`
+      : `translate(${$('app').clientWidth + 20}px, ${rectOf($('field')).y}px) rotate(40deg) scale(.7)`;
     setTimeout(() => node.remove(), 320);
   }
 
   $('status').textContent = s.result ? '' : hint(s);
+  hug($('status'));
   const actions = $('actions');
   actions.innerHTML = '';
   const button = (label, move, cls) => { const b = el('button', 'gold ' + cls, actions); b.textContent = label; b.onclick = () => { haptic(); send(move); }; };
@@ -320,29 +342,101 @@ function drawResult(s) {
   leave.onclick = exit;
 }
 
-function update(next) {
-  const before = state;
-  state = next;
-  render();
-  drawResult(next);
-  voice(before, next);
+// ---- раздача: карты летят из колоды по одной, каждая со своим шорохом ----------
+const SHUFFLE = 1050, GAP = 120;          // мс: тасовка и пауза между картами
+const waiting = new Set();                // мои карты, которые ещё не вылетели из колоды
+const arriving = new Set();               // мои карты, которые вылетают прямо сейчас
+let oppWaiting = 0, busyUntil = 0, game_no = 0;
+
+// Отложенное действие; после новой партии старые не выполняются.
+const later = (ms, fn) => { const mine = game_no; setTimeout(() => { if (mine === game_no) fn(); }, ms); };
+
+function clearTable() {
+  game_no++;
+  waiting.clear(); arriving.clear(); cards.clear();
+  oppWaiting = 0;
+  $('layer').textContent = '';
 }
 
-// Что прозвучит при переходе от прошлого положения к новому.
-function voice(before, next) {
-  if (next.result && !(before && before.result)) return Sound.play(next.result === 'win' ? 'cheers' : 'knock');
-  if (!before || (before.result && !next.result)) return Sound.play('shuffle');
-  const count = s => s.table.flat().filter(Boolean).length;
+// Что придёт из колоды: по очереди мне (карта) и сопернику (null).
+function incoming(before, next, fresh) {
+  const drawn = fresh ? next.hand.length + next.opponentCards : before.deck - next.deck;
+  if (drawn <= 0) return [];
+  const mine = fresh ? next.hand : next.hand.filter(c => !before.hand.includes(c) && !before.table.flat().includes(c));
+  const theirs = Math.max(0, drawn - mine.length), queue = [];
+  for (let i = 0; i < Math.max(mine.length, theirs); i++) {
+    if (i < mine.length) queue.push(mine[i]);
+    if (i < theirs) queue.push(null);
+  }
+  return queue;
+}
+
+function deal(queue, fresh) {
+  if (!queue.length) return;
+  const start = fresh ? SHUFFLE : 350;            // после «бито» даём картам уйти со стола
+  queue.forEach(card => card ? waiting.add(card) : oppWaiting++);
+  queue.forEach((card, i) => later(start + i * GAP, () => {
+    Sound.play('draw', { live: true });
+    if (card) { waiting.delete(card); arriving.add(card); render(); }
+    else flyToOpponent();
+  }));
+  busyUntil = performance.now() + start + queue.length * GAP + 300;
+}
+
+function flyToOpponent() {
+  const cw = cardWidth(), deck = rectOf($('deck')), fan = rectOf($('fan'));
+  const node = el('div', 'card', $('layer'));
+  node.innerHTML = BACK;
+  node.style.cssText = `transition:none;z-index:60;transform:translate(${deck.x + 6}px, ${deck.y}px)`;
+  void node.offsetWidth;
+  node.style.transition = '';
+  node.style.transform = `translate(${fan.x + fan.w / 2 - cw / 2}px, ${fan.y - 10}px) scale(.55)`;
+  later(280, () => { node.remove(); oppWaiting--; drawFan(state.opponentCards - oppWaiting); });
+}
+
+// Тасовка: две половинки расходятся из колоды и сходятся обратно.
+function riffle() {
+  const deck = cards.get('_deck');
+  if (!deck) return;
+  [-1, 1].forEach(dir => {
+    const half = el('div', 'card riffle', $('layer'));
+    half.innerHTML = BACK;
+    half.style.cssText = `transform:${deck.style.transform};transition:none;z-index:3;--dir:${dir}`;
+    later(SHUFFLE, () => half.remove());
+  });
+}
+
+function update(next) {
+  const before = state;
+  const fresh = !next.result && !next.table.length && next.deck === 24 && (!before || !!before.result);   // новая партия
+  state = next;
+  if (fresh) clearTable();
+  // Забрали ли карты со стола: на руках прибавилось не только из колоды.
   const held = s => s.hand.length + s.opponentCards;
-  const drawn = before.deck - next.deck;
-  // Если после очистки стола карт на руках прибавилось не только из колоды, их забрали.
-  if (before.table.length && !next.table.length) Sound.play(held(next) - held(before) > drawn ? 'take' : 'beat');
-  else if (count(next) > count(before)) Sound.play('place');
-  if (drawn > 0) Sound.play('draw', Math.min(4, drawn), 0.45);
+  const taken = !!before && !fresh && before.table.length > 0 && !next.table.length && held(next) - held(before) > before.deck - next.deck;
+  const theirs = new Set(taken ? before.table.flat() : []);
+  if (before && !fresh && before.deck && !next.deck) theirs.add(next.trumpCard);
+  deal(fresh || before ? incoming(before, next, fresh) : [], fresh);
+  render(theirs);
+  if (fresh) riffle();
+  drawResult(next);
+  voice(before, next, fresh, taken);
+}
+
+// Что прозвучит при переходе от прошлого положения к новому; раздачу озвучивает сама раздача.
+function voice(before, next, fresh, taken) {
+  const say = name => Sound.play(name, { live: true });
+  const count = s => s.table.flat().filter(Boolean).length;
+  if (next.result && !(before && before.result)) say(next.result === 'win' ? 'cheers' : 'knock');
+  else if (fresh) say('shuffle');
+  else if (!before) return;
+  else if (before.table.length && !next.table.length) say(taken ? 'take' : 'beat');
+  else if (count(next) > count(before)) say('place');
 }
 
 function exit() {
-  if (params.get('from') === 'tavern' && history.length > 1) history.back();
+  if (home && home.closeTable) home.closeTable();
+  else if (params.get('from') === 'tavern' && history.length > 1) history.back();
   else if (inTelegram) tg.close();
   else location.href = './';
 }
@@ -357,7 +451,7 @@ function playSolo() {
     timer = setTimeout(() => {
       const act = Durak.choose(game, 1);
       if (act && Durak.move(game, 1, act.move, act.card, act.target)) { show(); think(); }
-    }, 850);
+    }, Math.max(850, busyUntil - performance.now() + 450));       // трактирщик ждёт, пока раздадут
   };
   send = (move, card, target) => {
     if (move === 'rematch') {
@@ -411,15 +505,8 @@ function playFriend() {
 
 fit();
 window.addEventListener('resize', () => { fit(); render(); });
-if (inTelegram && tg.onEvent) tg.onEvent('viewportChanged', () => { fit(); render(); });
-const cardSounds = (name, n) => Array.from({ length: n }, (_, i) => `audio/cards/card-${name}-${i + 1}.m4a`);
-Sound.mount($('app'), {
-  track: 'audio/durak.m4a', level: 0.22,
-  samples: {
-    shuffle: ['audio/cards/card-shuffle.m4a'], place: cardSounds('place', 4), draw: cardSounds('slide', 8),
-    beat: cardSounds('shove', 4), take: cardSounds('fan', 2),
-  },
-});
+if (inTelegram && !home && tg.onEvent) tg.onEvent('viewportChanged', () => { fit(); render(); });
+Sound.mount($('app'), 'table');
 // Ждём шрифт, чтобы размеры посчитались по настоящей раскладке.
 document.fonts.ready.then(() => (solo ? playSolo : playFriend)());
 </script>

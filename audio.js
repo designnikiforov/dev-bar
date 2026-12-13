@@ -1,5 +1,5 @@
-// Музыка и звуки таверны. Звуки синтезируются на лету; фоном играет запись, если страница
-// её задала (Sound.mount(el, { track })), иначе своя мелодия на лютне.
+// Музыка и звуки таверны. Звуки синтезируются на лету, а фоном играет своя мелодия на лютне,
+// если страница не задала записи: Sound.mount(el, { track, level, samples: { имя: [файлы] } }).
 window.Sound = (() => {
   const KEY = 'dolzhok.sound';
   const prefs = { music: true, sfx: true, volume: 0.6 };
@@ -7,6 +7,8 @@ window.Sound = (() => {
   const BEAT = 60 / 84;                       // неспешный трёхдольный вальс
   let ctx, out, musicBus, sfxBus, noise, nextBar = 0, barNo = 0;
   const strings = new Map();
+  let samples = {};                             // имя звука -> файлы, один берётся наугад
+  const fetched = new Map(), decoded = new Map();
   let trackUrl = '', trackLevel = 0.6, track = null, trackBus = null;   // запись вместо синтезированной мелодии
 
   const hz = midi => 440 * Math.pow(2, (midi - 69) / 12);
@@ -167,6 +169,26 @@ window.Sound = (() => {
     lose: t => [65, 62, 58, 53, 46].forEach((m, i) => lute(m, t + i * 0.17, 0.5, sfxBus)),
   };
 
+  // ---- записанные звуки ----------------------------------------------------
+  function load(url) {
+    if (!fetched.has(url)) fetched.set(url, fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(url))));
+    return fetched.get(url);
+  }
+  function clip(url) {
+    if (!decoded.has(url)) decoded.set(url, load(url).then(b => new Promise((ok, no) => ctx.decodeAudioData(b.slice(0), ok, no))));
+    return decoded.get(url);
+  }
+  // count штук вразбежку: так звучит раздача нескольких карт.
+  function sample(urls, count, delay) {
+    const start = ctx.currentTime + delay;
+    for (let i = 0; i < count; i++) clip(urls[Math.floor(Math.random() * urls.length)]).then(buffer => {
+      const source = ctx.createBufferSource(), gain = ctx.createGain();
+      source.buffer = buffer; gain.gain.value = 0.55;
+      source.connect(gain); gain.connect(sfxBus);
+      source.start(Math.max(ctx.currentTime, start + i * 0.13));
+    }).catch(() => { /* без звука игра идёт дальше */ });
+  }
+
   // Браузер разрешает звук только после касания.
   function wake() {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -175,9 +197,11 @@ window.Sound = (() => {
     if (ctx.state !== 'running' && !document.hidden) ctx.resume().then(pump).catch(() => {});
     spin();                                   // первый запуск записи обязан идти прямо из касания
   }
-  function play(name) {
+  function play(name, count = 1, delay = 0) {
     wake();
-    if (ctx && prefs.sfx && SFX[name]) SFX[name](ctx.currentTime + 0.005);
+    if (!ctx || !prefs.sfx) return;
+    if (samples[name]) sample(samples[name], count, delay);
+    else if (SFX[name]) SFX[name](ctx.currentTime + 0.005 + delay);
   }
 
   ['pointerdown', 'touchend'].forEach(e => document.addEventListener(e, wake, { capture: true, passive: true }));
@@ -206,6 +230,8 @@ window.Sound = (() => {
   function mount(host, options = {}) {
     trackUrl = options.track || '';
     trackLevel = options.level || trackLevel;    // записи сведены с разной громкостью
+    samples = options.samples || {};
+    Object.values(samples).flat().forEach(url => load(url).catch(() => {}));
     const style = document.createElement('style');
     style.textContent = css;
     document.head.appendChild(style);

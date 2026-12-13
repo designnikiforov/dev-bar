@@ -324,10 +324,20 @@ function update(next) {
   state = next;
   render();
   drawResult(next);
-  const count = s => s ? s.table.flat().filter(Boolean).length : 0;
-  if (next.result && !(before && before.result)) Sound.play(next.result === 'win' ? 'cheers' : 'knock');
-  else if (!before || (before.table.length && !next.table.length)) Sound.play('deal');
-  else if (count(next) > count(before)) Sound.play('knock');
+  voice(before, next);
+}
+
+// Что прозвучит при переходе от прошлого положения к новому.
+function voice(before, next) {
+  if (next.result && !(before && before.result)) return Sound.play(next.result === 'win' ? 'cheers' : 'knock');
+  if (!before || (before.result && !next.result)) return Sound.play('shuffle');
+  const count = s => s.table.flat().filter(Boolean).length;
+  const held = s => s.hand.length + s.opponentCards;
+  const drawn = before.deck - next.deck;
+  // Если после очистки стола карт на руках прибавилось не только из колоды, их забрали.
+  if (before.table.length && !next.table.length) Sound.play(held(next) - held(before) > drawn ? 'take' : 'beat');
+  else if (count(next) > count(before)) Sound.play('place');
+  if (drawn > 0) Sound.play('draw', Math.min(4, drawn), 0.45);
 }
 
 function exit() {
@@ -401,7 +411,14 @@ function playFriend() {
 fit();
 window.addEventListener('resize', () => { fit(); render(); });
 if (inTelegram && tg.onEvent) tg.onEvent('viewportChanged', () => { fit(); render(); });
-Sound.mount($('app'), { track: 'audio/durak.m4a', level: 0.22 });
+const cardSounds = (name, n) => Array.from({ length: n }, (_, i) => `audio/cards/card-${name}-${i + 1}.m4a`);
+Sound.mount($('app'), {
+  track: 'audio/durak.m4a', level: 0.22,
+  samples: {
+    shuffle: ['audio/cards/card-shuffle.m4a'], place: cardSounds('place', 4), draw: cardSounds('slide', 8),
+    beat: cardSounds('shove', 4), take: cardSounds('fan', 2),
+  },
+});
 // Ждём шрифт, чтобы размеры посчитались по настоящей раскладке.
 document.fonts.ready.then(() => (solo ? playSolo : playFriend)());
 </script>

@@ -12,3 +12,5 @@
 Музыка таверны: «Medieval city/tavern ambient», DeusLower, Pixabay Content License.
 
 Музыка за карточным столом: «Embers on the Flagstone (60 sec edit)», Kaazoom, Pixabay Content License.
+
+Звуки карт: набор «Casino Audio», Kenney (kenney.nl), CC0.

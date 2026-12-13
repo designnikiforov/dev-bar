@@ -24,21 +24,22 @@
   #fan i { position:absolute; width:36px; height:52px; }
   #fan b { position:absolute; top:28px; min-width:26px; padding:1px 7px; text-align:center; font-size:14px; border-radius:9px; background:#a8261d; border:2px solid #2a0a05; z-index:2; }
   .round { position:absolute; top:10px; left:10px; z-index:6; width:38px; height:38px; border-radius:50%; border:1.5px solid #d9a24a; background:rgba(40,20,6,.85); display:flex; align-items:center; justify-content:center; }
-  #table { position:relative; flex:1; min-height:0; display:flex; flex-direction:column; margin:0 5px; border-radius:24px 24px 0 0; border:3px solid #2a1507; border-bottom:0;
-    background:repeating-linear-gradient(90deg, transparent 0 62px, rgba(0,0,0,.25) 62px 64px), radial-gradient(120% 70% at 50% 30%, rgba(255,200,110,.18), transparent 70%), linear-gradient(#7c4a1f, #59320f 60%, #3b1e08);
-    box-shadow:inset 0 0 0 2px #d9a24a, 0 -6px 22px rgba(0,0,0,.55); }
-  #info { flex:none; height:calc(var(--cw) * 1.43 + 20px); display:flex; justify-content:space-between; align-items:center; padding:8px 12px 0; }
+  /* Стол: серединка тянется под любой экран, резная рамка с уголками накладывается поверх без искажений. */
+  #table { position:relative; flex:1; min-height:0; display:flex; flex-direction:column; margin:0 4px 4px; border-radius:9px; background:#4a2a10 url(img/table-center.jpg) center/cover; box-shadow:0 -4px 22px rgba(0,0,0,.6); }
+  #table::before { content:""; position:absolute; inset:0; pointer-events:none; border:30px solid transparent; border-image:url(img/table-frame.webp) 120 / 30px stretch; }
+  #table > * { position:relative; }
+  #info { flex:none; height:calc(var(--cw) * 1.43 + 34px); display:flex; justify-content:space-between; align-items:center; padding:22px 25px 0; }
   #deck { position:relative; width:calc(var(--cw) * 1.75); height:calc(var(--cw) * 1.43); }
   #deck .suit { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:12px; opacity:.85; }
   #stake { display:flex; align-items:center; gap:8px; max-width:56%; padding:8px 12px; border-radius:12px; background:#f6e2b3; color:#4a2a0e; border:2px solid #7a4a1f; transform:rotate(1.5deg); box-shadow:0 5px 10px rgba(0,0,0,.45); font-size:14px; line-height:1.15; }
   #stake img { height:58px; }
   #stake small { display:block; font-size:10.5px; letter-spacing:1px; color:#a8261d; }
-  #field { flex:1; min-height:0; }
+  #field { flex:1; min-height:0; margin:0 16px; }
   #status { flex:none; align-self:center; max-width:94%; min-height:30px; padding:6px 14px; text-align:center; font-size:14px; line-height:1.25; border-radius:16px; background:rgba(20,10,3,.6); }
   #actions { flex:none; height:62px; display:flex; gap:10px; justify-content:center; align-items:center; }
   .gold { min-width:150px; height:46px; padding:0 20px; border-radius:15px; font-size:19px; color:#4a2500; background:linear-gradient(#ffe27a, #ffb81f 55%, #f59a00); border:3px solid #7a3f00; box-shadow:0 4px 0 #7a3f00, inset 0 3px 0 #fff3b8; }
   .gold.dark { color:#ffe7b0; background:linear-gradient(#8a5424, #4c2809); border-color:#2a1507; box-shadow:0 4px 0 #2a1507, inset 0 0 0 1.5px #d9a24a; }
-  #hand { position:relative; flex:none; height:calc(var(--cw) * 1.43 + 34px + env(safe-area-inset-bottom)); background:linear-gradient(transparent, rgba(0,0,0,.35)); margin:0 -5px; }
+  #hand { position:relative; flex:none; height:calc(var(--cw) * 1.43 + 34px + env(safe-area-inset-bottom)); }
   #layer { position:absolute; inset:0; pointer-events:none; z-index:4; }
   .card { position:absolute; left:0; top:0; width:var(--cw); height:calc(var(--cw) * 1.4333); transform-origin:50% 50%; transition:transform .28s cubic-bezier(.2,.8,.3,1), opacity .28s, filter .2s; }
   .card svg, #fan svg { display:block; width:100%; height:100%; }

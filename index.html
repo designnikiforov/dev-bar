@@ -32,6 +32,9 @@
   .pages { position:absolute; left:0; display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none; }
   .pages::-webkit-scrollbar { display:none; }
   .page { flex:0 0 100%; position:relative; scroll-snap-align:start; scroll-snap-stop:always; }
+  .more { position:absolute; left:50%; transform:translateX(-50%); z-index:3; padding:4px 16px; font:700 13px var(--ui); white-space:nowrap; color:#3a2200; background:linear-gradient(#ffe27a, #ffb81f); border:1.5px solid #7a3f00; border-radius:999px; box-shadow:0 3px 0 #7a3f00; }
+  .more[hidden] { display:none; }
+  .page.tight .tag { font-size:clamp(9.5px, 2.85vw, 11.5px); padding-left:4px; padding-right:4px; }
   .item { position:absolute; transform:translateX(-50%); }
   .item .halo { position:absolute; left:-12%; right:-12%; border-radius:50%; background:radial-gradient(closest-side, rgba(255,214,90,.9), rgba(255,170,30,.35) 55%, transparent); opacity:0; transition:opacity .2s; }
   .item.on .halo { opacity:1; }
@@ -145,6 +148,7 @@
   <div class="tabs" id="tabs"></div>
   <div class="dots" id="dots"></div>
   <div class="pages" id="pages"></div>
+  <button class="more" id="more" data-sound="knock" hidden></button>
   <div class="hint" id="hint">выбери угощение</div>
   <div class="counter" id="counter"></div>
   <div class="stat" id="owe" role="button" tabindex="0" data-sound="clink"><svg class="pretzel" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M20 33C10 31 4 25 4 17C4 11 8 8 13 9C20 10 23 19 28 29M20 33C30 31 36 25 36 17C36 11 32 8 27 9C20 10 17 19 12 29" stroke="#2a1507" stroke-width="9"/><path d="M20 33C10 31 4 25 4 17C4 11 8 8 13 9C20 10 23 19 28 29M20 33C30 31 36 25 36 17C36 11 32 8 27 9C20 10 17 19 12 29" stroke="#e59a2e" stroke-width="5"/></g><g fill="#fff6dc"><circle cx="8" cy="15" r="1.3"/><circle cx="13" cy="10" r="1.2"/><circle cx="32" cy="15" r="1.3"/><circle cx="27" cy="10" r="1.2"/><circle cx="20" cy="33" r="1.3"/></g></svg><svg class="mug" viewBox="0 0 40 40" aria-hidden="true"><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#2a1507" stroke-width="7"/><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#f3d488" stroke-width="3"/><path d="M8 13h20v21a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="#ffb31f" stroke="#2a1507" stroke-width="2.6"/><path d="M13 18v14M18 18v14M23 18v14" stroke="#e48a00" stroke-width="2" stroke-linecap="round"/><path d="M8 15c-4-1-4-8 2-8 1-5 9-6 11-2 4-3 10 0 8 4 3 2 2 7-2 6-2 3-6 2-7 0-2 3-7 3-8 0-1 2-4 2-4 0z" fill="#fffaf0" stroke="#2a1507" stroke-width="2.4" stroke-linejoin="round"/></svg><b></b><span>ЗА ТОБОЙ</span></div>
@@ -237,11 +241,13 @@ function choosePartner(then) {
 }
 const needPartner = then => (people.length > 1 && !partner ? choosePartner(then) : then());
 
-// По 6 бутылок на страницу: две полки по три места.
+// Две полки, обычно по три места. Раздел до восьми предметов показываем весь сразу (по четыре
+// на полке), чтобы ничего не пряталось за краем.
 const pages = [];
 window.BAR.forEach((cat, c) => {
-  const size = cat.items.length % 6 === 1 ? 4 : 6;      // чтобы на странице не остался один предмет
-  for (let i = 0; i < cat.items.length; i += size) pages.push({ c, items: cat.items.slice(i, i + size) });
+  const n = cat.items.length;
+  const size = n <= 8 ? n : n % 6 === 1 ? 4 : 6;      // на следующей странице не должен остаться один предмет
+  for (let i = 0; i < n; i += size) pages.push({ c, items: cat.items.slice(i, i + size) });
 });
 
 function plural(n, one, few, many) {
@@ -277,6 +283,7 @@ function layout() {
   const tabsTop = Math.max(196 * u, Math.min(W - 108, 480 * u) * 124 / 320);
   $('tabs').style.top = tabsTop + 'px';
   $('dots').style.top = Math.max(tabsTop + 41, 282 * u) + 'px';
+  $('more').style.top = 859 * u + 36 + 'px';      // под ценниками нижней полки
   Object.assign($('hint').style, { top: counterBase - 90 * u + 'px' });
   $('owe').style.cssText = 'left:14px;top:' + (counterBase - 64) + 'px';
   $('due').style.cssText = 'right:14px;top:' + (counterBase - 64) + 'px';
@@ -291,27 +298,29 @@ function render() {
   Object.assign(box.style, { top: top + 'px', width: W + 'px', height: 700 * u + 'px' });
   box.textContent = '';
   pages.forEach(p => {
-    const pageEl = el('div', 'page', box);
-    const upper = p.items.length === 4 ? 2 : Math.min(3, p.items.length);    // сколько на верхней полке
+    const tight = p.items.length > 6, pageEl = el('div', tight ? 'page tight' : 'page', box);
+    const upper = tight ? 4 : p.items.length === 4 ? 2 : Math.min(3, p.items.length);    // сколько на верхней полке
     p.items.forEach((drink, i) => {
       const row = i < upper ? 0 : 1;
       const inRow = row ? p.items.length - upper : upper;
-      const x = W / 2 + ((row ? i - upper : i) - (inRow - 1) / 2) * spread;
+      const step = inRow > 3 ? (W - 10) / 4 : spread;
+      const x = W / 2 + ((row ? i - upper : i) - (inRow - 1) / 2) * step;
       const base = [558, 850][row] * u - top, h = drink.h * u * 0.91;
       const item = el('button', 'item' + (isChosen(drink) ? ' on' : ''), pageEl);
       item.dataset.id = drink.id;
       item.dataset.sound = 'clink';
       item.setAttribute('aria-label', fullName(drink));
-      Object.assign(item.style, { left: x + 'px', top: base - 255 * u + 'px', width: spread - 4 + 'px', height: 255 * u + 40 * u + 30 + 'px' });
+      Object.assign(item.style, { left: x + 'px', top: base - 255 * u + 'px', width: step - 4 + 'px', height: 255 * u + 40 * u + 30 + 'px' });
       const halo = el('div', 'halo', item);
       Object.assign(halo.style, { top: 255 * u - h - 14 + 'px', height: h + 26 + 'px' });
       const shadow = el('div', 'shadow', item);
-      Object.assign(shadow.style, { top: 255 * u - 6 + 'px', width: h * (kindOf(drink) === 'snack' ? 1.25 : 0.42) + 'px' });
+      Object.assign(shadow.style, { top: 255 * u - 6 + 'px', width: Math.min(h * (kindOf(drink) === 'snack' ? 1.25 : 0.42), step - 8) + 'px' });
       const img = el('img', '', item);
       img.src = 'img/' + drink.id + '.png';
       img.loading = 'lazy';
       img.alt = '';
-      Object.assign(img.style, { height: h + 'px', top: 255 * u - h + 'px', filter: 'brightness(' + window.BAR[p.c].glow + ') saturate(1.08) drop-shadow(0 5px 4px rgba(0,0,0,.5))' });
+      // Широкая закуска на узком месте уменьшается, но остаётся стоять на полке.
+      Object.assign(img.style, { maxWidth: '100%', objectFit: 'contain', objectPosition: 'center bottom', height: h + 'px', top: 255 * u - h + 'px', filter: 'brightness(' + window.BAR[p.c].glow + ') saturate(1.08) drop-shadow(0 5px 4px rgba(0,0,0,.5))' });
       const tag = el('div', 'tag', item);
       tag.style.top = 255 * u + 9 * u + 'px';   // ценник висит на кромке полки
       tag.textContent = drink.name;
@@ -359,10 +368,25 @@ function select(item, img) {
 }
 
 function syncNav() {
-  const cat = pages[page].c;
+  const cat = pages[page].c, mates = pages.filter(p => p.c === cat), at = mates.indexOf(pages[page]);
   [...$('tabs').children].forEach((b, i) => b.classList.toggle('on', i === cat));
-  [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i === page));
+  // Точки и кнопка «Ещё» только там, где раздел не помещается на одну страницу.
+  const dots = $('dots'), more = $('more');
+  dots.textContent = '';
+  more.hidden = mates.length < 2;
+  if (more.hidden) return;
+  mates.forEach((p, i) => el('i', i === at ? 'on' : '', dots));
+  const ahead = at < mates.length - 1;
+  const rest = (ahead ? mates.slice(at + 1) : mates.slice(0, at)).reduce((n, p) => n + p.items.length, 0);
+  more.textContent = ahead ? 'Ещё ' + rest + ' ›' : '‹ Ещё ' + rest;
+  more.dataset.to = page + (ahead ? 1 : -1);
 }
+$('more').onclick = () => {
+  page = Number($('more').dataset.to);
+  $('pages').scrollTo({ left: page * geo.W, behavior: 'smooth' });
+  syncNav();
+  haptic();
+};
 
 window.BAR.forEach((cat, c) => {
   const b = el('button', '', $('tabs'));
@@ -375,7 +399,6 @@ window.BAR.forEach((cat, c) => {
     haptic();
   };
 });
-pages.forEach(() => el('i', '', $('dots')));
 
 $('pages').addEventListener('scroll', () => {
   clearTimeout(window.scrollTimer);

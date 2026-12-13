@@ -36,7 +36,7 @@ window.BAR = [
     { id: 'feihoa', name: 'Фейхоа', size: '0,5 л', h: 215 },
   ] },
   // Закуски: у них номер начинается со «snack-», их долги списываются только закусками.
-  { tab: 'Закусь', glow: 1.02, items: [
+  { tab: 'Закуска', glow: 1.02, items: [
     { id: 'snack-kosichka', name: 'Сыр-косичка', size: '', h: 136 },
     { id: 'snack-suhariki', name: 'Сухарики', size: '', h: 150 },
     { id: 'snack-chips', name: 'Чипсы', size: '', h: 150 },

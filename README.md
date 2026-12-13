@@ -15,3 +15,5 @@
 Музыка за карточным столом: «Embers on the Flagstone (60 sec edit)», Kaazoom, Pixabay Content License.
 
 Звуки карт: набор «Casino Audio», Kenney (kenney.nl), CC0.
+
+Уровни в картах — `level.js`: опыт за партии, прибавка за дни подряд, рубашки в награду. Хранится в Telegram CloudStorage и в памяти телефона; после правки поднимай версию в `level.js?v=…` в `index.html` и `durak.html`.

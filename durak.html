@@ -48,14 +48,12 @@
   .card text { font-family:var(--ui); }
   .card.tap { pointer-events:auto; cursor:pointer; }
   /* Без CSS-фильтров: из-за них iPhone закрашивал соседние карты кусками стола. */
-  .card::after { content:""; position:absolute; inset:0; border-radius:inherit; background:#1c1004; opacity:0; pointer-events:none; transition:opacity .2s; }
-  .card.dim::after { opacity:.42; }
   .card.sel svg, .card.aim svg { box-shadow:0 0 11px 4px #ffd24a; }
   .card.flip svg { animation:flip .2s ease-out; }
   @keyframes flip { from { transform:scaleX(.12); } }
   .card.riffle svg { animation:riffle .34s ease-in-out .08s 3; }
   @keyframes riffle { 50% { transform:translateX(calc(var(--dir) * 36%)) rotate(calc(var(--dir) * 8deg)); } }
-  .card.shake svg, .card.shake::after { animation:shake .3s; }
+  .card.shake svg { animation:shake .3s; }
   @keyframes shake { 25% { transform:translateX(-4px); } 75% { transform:translateX(4px); } }
   #over { position:absolute; inset:0; z-index:12; display:none; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:24px; text-align:center; background:radial-gradient(circle at 50% 38%, rgba(120,75,20,.93), rgba(24,13,4,.97) 75%); }
   #over.show { display:flex; animation:appear .4s ease-out; }
@@ -214,7 +212,7 @@ function render(theirs) {
   }
   hug(stake.querySelector('div'));
 
-  const fan = rectOf($('fan')), deck = rectOf($('deck')), hand = $('hand'), myTurn = s.playable.length > 0 || s.canTake || s.canDone;
+  const fan = rectOf($('fan')), deck = rectOf($('deck')), hand = $('hand');
   const fromOpponent = { x: fan.x + fan.w / 2 - cw / 2, y: fan.y - 10, k: .55 };
   const atDeck = { x: deck.x + 6, y: deck.y, k: 1 };
 
@@ -267,12 +265,12 @@ function render(theirs) {
   s.hand.forEach((card, i) => {
     const row = Math.floor(i / perRow), inRow = Math.min(perRow, s.hand.length - row * perRow), j = i - row * perRow;
     const step = Math.min(cw * .84, (zone.w - cw - 14) / Math.max(inRow - 1, 1)), off = j - (inRow - 1) / 2;
-    const can = s.playable.includes(card);
+    // Все карты выглядят одинаково: чем ходить, игрок решает сам.
     const pose = {
       x: zone.x + zone.w / 2 - cw / 2 + off * step,
-      y: zone.y + 18 + row * ch * .55 + off * off * (rows > 1 ? .3 : .9) - (card === selected ? 18 : can ? 10 : 0),
+      y: zone.y + 18 + row * ch * .55 + off * off * (rows > 1 ? .3 : .9) - (card === selected ? 18 : 0),
       r: off * Math.min(3.2, 22 / inRow), z: 30 + i,
-      cls: 'tap' + (myTurn && !can ? ' dim' : '') + (card === selected ? ' sel' : ''),
+      cls: 'tap' + (card === selected ? ' sel' : ''),
     };
     pose.click = () => play(card);
     if (waiting.has(card)) { if (cards.has(card)) keep.add(card); return; }   // место в веере держим, карта ещё в колоде

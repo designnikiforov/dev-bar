@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Таверна «Должок»</title>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Rubik:wght@400;500;700;800&family=Russo+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Rubik:wght@400;500;700;800&family=Russo+One&family=Ruslan+Display&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
@@ -15,7 +15,10 @@
   button { font:inherit; color:inherit; border:0; background:none; cursor:pointer; }
   #app { position:relative; margin:0 auto; overflow:hidden; }
   #bg { position:absolute; top:0; max-width:none; }
-  .sign { z-index:2; position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap; font-family:"Russo One", sans-serif; color:#ffe7b0; background:linear-gradient(#8a5524, #55300f); border:3px solid #d9a24a; border-radius:12px; box-shadow:0 4px 0 #2a1507, 0 10px 18px rgba(0,0,0,.5); }
+  .sign { position:absolute; top:0; left:50%; transform:translateX(-50%); z-index:2; }
+  .sign svg { display:block; width:100%; height:auto; overflow:visible; transform-origin:50% 0; filter:drop-shadow(0 8px 7px rgba(0,0,0,.55)); }
+  .sign svg.swing { animation:swing 1.6s ease-out; }
+  @keyframes swing { 0% { transform:rotate(0); } 18% { transform:rotate(3.2deg); } 40% { transform:rotate(-2.4deg); } 62% { transform:rotate(1.4deg); } 82% { transform:rotate(-.6deg); } 100% { transform:rotate(0); } }
   .tabs { position:absolute; left:8px; right:8px; display:flex; gap:5px; z-index:2; }
   .tabs button { flex:1 1 auto; height:34px; font:700 13px Oswald, sans-serif; letter-spacing:.3px; color:#ffe7b0; background:rgba(40,20,6,.82); border:1.5px solid rgba(217,162,74,.65); border-radius:10px; }
   .tabs button.on { color:#3a2200; background:linear-gradient(#ffe27a, #ffb81f); border-color:#7a3f00; box-shadow:0 3px 0 #7a3f00; }
@@ -37,8 +40,12 @@
   .counter { position:absolute; left:50%; transform:translateX(-50%); transform-origin:50% 100%; }
   .counter img { filter:brightness(1.25) saturate(1.08) drop-shadow(0 0 14px rgba(255,190,60,.7)) drop-shadow(0 8px 6px rgba(0,0,0,.5)); }
   .hint { position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:13px; color:#ffe7b0; text-shadow:0 2px 5px #000; }
-  .chip { position:absolute; font-size:11px; color:#ffe7b0; background:rgba(40,20,6,.85); border:1.5px solid #d9a24a; border-radius:10px; padding:5px 10px; text-align:center; min-width:66px; }
-  .chip b { display:block; font:700 18px Oswald, sans-serif; color:#ffd24a; }
+  .stat { position:absolute; width:86px; height:66px; border-radius:14px; background:linear-gradient(#8a5424, #5a3010 55%, #3d1f08); border:2.5px solid #2a1507; box-shadow:inset 0 0 0 2px #d9a24a, inset 0 3px 0 3px rgba(255,235,180,.18), 0 5px 0 #2a1507, 0 9px 14px rgba(0,0,0,.45); }
+  .stat svg { position:absolute; left:50%; top:-19px; width:34px; height:34px; margin-left:-17px; filter:drop-shadow(0 3px 2px rgba(0,0,0,.5)); }
+  .stat b { position:absolute; left:0; right:0; top:13px; text-align:center; font:400 27px/32px "Russo One", sans-serif; color:#fff4cf; text-shadow:-2px 0 #2a1507, 2px 0 #2a1507, 0 -2px #2a1507, 0 2px #2a1507, 0 4px 3px rgba(0,0,0,.5); }
+  .stat span { position:absolute; left:-5px; right:-5px; bottom:-7px; height:19px; display:flex; align-items:center; justify-content:center; white-space:nowrap; font:700 10.5px Oswald, sans-serif; letter-spacing:.6px; color:#fff; border:2px solid #2a1507; border-radius:5px; text-shadow:0 1px 1px rgba(0,0,0,.6); }
+  #owe span { background:linear-gradient(#e2503a, #a8261d); }
+  #due span { background:linear-gradient(#5fae3c, #2f7420); }
   .gold { position:absolute; left:18px; right:18px; bottom:calc(16px + env(safe-area-inset-bottom)); height:56px; border-radius:18px; display:flex; align-items:center; justify-content:center; font:400 19px "Russo One", sans-serif; color:#4a2500; background:linear-gradient(#ffe27a, #ffb81f 55%, #f59a00); border:3px solid #7a3f00; box-shadow:0 5px 0 #7a3f00, inset 0 3px 0 #fff3b8, 0 10px 20px rgba(0,0,0,.4); z-index:3; }
   .gold:active { transform:translateY(3px); box-shadow:0 2px 0 #7a3f00, inset 0 3px 0 #fff3b8; }
   .gold:disabled { filter:grayscale(.75) brightness(.75); }
@@ -59,6 +66,15 @@
   .pick-sheet button { display:block; width:100%; margin-top:10px; padding:14px; border-radius:14px; font-size:16px; font-weight:700; background:#f6e2b3; color:#3a2200; border:2px solid #7a4a1f; }
   .pick-sheet button.on { background:linear-gradient(#ffe27a, #ffb81f); }
   .pick-sheet button.plain { background:transparent; color:#ffe7b0; border-color:rgba(217,162,74,.5); font-weight:500; }
+  .pick-sheet button:disabled { opacity:.5; }
+  .pick-sheet .cats { display:flex; gap:5px; margin-top:4px; }
+  .pick-sheet .cats button { flex:1 1 auto; width:auto; margin:0; padding:8px 4px; font:700 13px Oswald, sans-serif; color:#ffe7b0; background:rgba(0,0,0,.3); border:1.5px solid rgba(217,162,74,.6); border-radius:10px; }
+  .pick-sheet .cats button.sel { color:#3a2200; background:linear-gradient(#ffe27a, #ffb81f); border-color:#7a3f00; }
+  .pick-sheet .tiles { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); grid-auto-rows:112px; gap:7px; align-content:start; height:min(232px, 32vh); overflow-y:auto; margin-top:10px; padding:2px; }
+  .pick-sheet .tiles button { display:flex; flex-direction:column; align-items:center; margin:0; padding:6px 2px 4px; font:700 10.5px/1.15 Oswald, sans-serif; color:#ffe7b0; background:rgba(246,226,179,.1); border:1.5px solid rgba(217,162,74,.35); border-radius:12px; }
+  .pick-sheet .tiles img { height:64px; margin-bottom:5px; }
+  .pick-sheet .tiles small { font:500 9px Rubik, sans-serif; opacity:.7; }
+  .pick-sheet .tiles button.sel { background:rgba(255,200,60,.28); border-color:#ffd24a; box-shadow:0 0 10px rgba(255,190,40,.7); }
   .win { position:absolute; inset:0; display:none; overflow:hidden; z-index:10; background:radial-gradient(circle at 50% 40%, #8a5a18, #2a1606 62%, #140a02); }
   .win.show { display:block; animation:fade .25s; }
   .rays { position:absolute; left:50%; top:40%; width:1100px; height:1100px; margin:-550px 0 0 -550px; border-radius:50%; background:repeating-conic-gradient(rgba(255,212,100,.26) 0 7deg, transparent 7deg 18deg); -webkit-mask:radial-gradient(circle, #000 15%, transparent 52%); mask:radial-gradient(circle, #000 15%, transparent 52%); animation:spin 40s linear infinite; }
@@ -83,14 +99,32 @@
 <body>
 <div id="app">
   <img id="bg" src="img/bg.jpg" alt="">
-  <div class="sign" id="sign" data-sound="knock">ТАВЕРНА «ДОЛЖОК»</div>
+  <div class="sign" id="sign" data-sound="knock">
+    <svg viewBox="0 0 300 116" role="img" aria-label="Таверна «Должок»">
+      <defs>
+        <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ad6d2e"/><stop offset=".5" stop-color="#7c4519"/><stop offset="1" stop-color="#522b0d"/></linearGradient>
+        <linearGradient id="goldText" gradientUnits="userSpaceOnUse" x1="0" y1="50" x2="0" y2="92"><stop offset="0" stop-color="#fff8cc"/><stop offset=".5" stop-color="#ffcd35"/><stop offset="1" stop-color="#ee8a00"/></linearGradient>
+      </defs>
+      <g fill="none" stroke="#1d130b" stroke-width="3.5">
+        <ellipse cx="44" cy="5" rx="4.5" ry="8"/><ellipse cx="44" cy="17" rx="2" ry="8"/><ellipse cx="44" cy="29" rx="4.5" ry="8"/>
+        <ellipse cx="256" cy="5" rx="4.5" ry="8"/><ellipse cx="256" cy="17" rx="2" ry="8"/><ellipse cx="256" cy="29" rx="4.5" ry="8"/>
+      </g>
+      <path d="M16 36Q150 24 284 36L293 101Q150 113 7 101Z" fill="url(#wood)" stroke="#2a1507" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M23 43Q150 32 277 43L284 95Q150 106 16 95Z" fill="none" stroke="#e0ab52" stroke-width="2"/>
+      <path d="M30 56q40-6 74 0M196 52q34 5 70-1M38 84q52 6 90 0M180 88q40-5 76 1" fill="none" stroke="#3a1d06" stroke-width="1.5" opacity=".45"/>
+      <g fill="#c9c2b4" stroke="#2a1507" stroke-width="2"><circle cx="29" cy="50" r="4.5"/><circle cx="271" cy="50" r="4.5"/><circle cx="24" cy="89" r="4.5"/><circle cx="276" cy="89" r="4.5"/></g>
+      <path d="M86 16h128l-11 13 11 13H86l11-13z" fill="#b32d22" stroke="#2a0a05" stroke-width="3" stroke-linejoin="round"/>
+      <text x="150" y="34.5" text-anchor="middle" font-family="'Russo One', sans-serif" font-size="15" letter-spacing="3" fill="#ffe9b8">ТАВЕРНА</text>
+      <text x="150" y="89" text-anchor="middle" font-family="'Ruslan Display', 'Russo One', serif" font-size="47" fill="url(#goldText)" stroke="#3b1800" stroke-width="7" stroke-linejoin="round" paint-order="stroke">Должок</text>
+    </svg>
+  </div>
   <div class="tabs" id="tabs"></div>
   <div class="dots" id="dots"></div>
   <div class="pages" id="pages"></div>
   <div class="hint" id="hint">выбери бутылку</div>
   <div class="counter" id="counter"></div>
-  <div class="chip" id="owe" data-sound="tap">За тобой<b></b></div>
-  <div class="chip" id="due" data-sound="tap">Тебе должны<b></b></div>
+  <div class="stat" id="owe" data-sound="clink"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#2a1507" stroke-width="7"/><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#f3d488" stroke-width="3"/><path d="M8 13h20v21a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="#ffb31f" stroke="#2a1507" stroke-width="2.6"/><path d="M13 18v14M18 18v14M23 18v14" stroke="#e48a00" stroke-width="2" stroke-linecap="round"/><path d="M8 15c-4-1-4-8 2-8 1-5 9-6 11-2 4-3 10 0 8 4 3 2 2 7-2 6-2 3-6 2-7 0-2 3-7 3-8 0-1 2-4 2-4 0z" fill="#fffaf0" stroke="#2a1507" stroke-width="2.4" stroke-linejoin="round"/></svg><b></b><span>ЗА ТОБОЙ</span></div>
+  <div class="stat" id="due" data-sound="clink"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#2a1507" stroke-width="7"/><path d="M27 17h4a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5h-4" fill="none" stroke="#f3d488" stroke-width="3"/><path d="M8 13h20v21a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="#ffb31f" stroke="#2a1507" stroke-width="2.6"/><path d="M13 18v14M18 18v14M23 18v14" stroke="#e48a00" stroke-width="2" stroke-linecap="round"/><path d="M8 15c-4-1-4-8 2-8 1-5 9-6 11-2 4-3 10 0 8 4 3 2 2 7-2 6-2 3-6 2-7 0-2 3-7 3-8 0-1 2-4 2-4 0z" fill="#fffaf0" stroke="#2a1507" stroke-width="2.4" stroke-linejoin="round"/></svg><b></b><span>ТЕБЕ ДОЛЖНЫ</span></div>
   <button class="side" id="who" aria-label="Кому проставляться"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.2a6.5 6.5 0 0 1 3 5.8"/></svg></button>
   <button class="gold" id="go" data-sound="pop" disabled>ПРОСТАВИТЬСЯ<small></small></button>
   <button class="side" id="cards" aria-label="Сыграть в дурака" data-sound="deal"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="10" height="15" rx="2" transform="rotate(-12 8 12.5)"/><rect x="11" y="4" width="10" height="15" rx="2" transform="rotate(10 16 11.5)" fill="#45260c"/><path d="M16.4 8.6c1.5 1.4 2.4 2.3 2.2 3.4-.2.9-1.3 1.1-2 .6l.3 1.7h-1.6l.6-1.7c-.8.4-1.800 0-1.9-.9-.1-1.1 1-1.9 2.4-3.1z" fill="currentColor" stroke="none"/></svg></button>
@@ -147,12 +181,13 @@ function paintPartner() {
   $('go').classList.toggle('has-cards', withCards);
 }
 
-// Нижнее окно с вариантами: [надпись, что сделать, выделить].
-function sheet(title, note, options) {
+// Нижнее окно с вариантами: [надпись, что сделать, выделить]; extra встаёт над ними.
+function sheet(title, note, options, extra) {
   const box = $('pick'), body = box.firstElementChild;
   body.children[0].textContent = title;
   body.children[1].textContent = note;
   body.children[2].textContent = '';
+  if (extra) body.children[2].appendChild(extra);
   [...options, ['Отмена', null, false, 'plain']].forEach(([label, action, on, extra]) => {
     const b = el('button', (on ? 'on ' : '') + (extra || ''), body.children[2]);
     b.textContent = label;
@@ -185,8 +220,8 @@ function plural(n, one, few, many) {
 const RANKS = [[0, 'Новенький'], [1, 'Приятель'], [5, 'Собутыльник'], [10, 'Бармен'], [20, 'Пивной барон']];
 
 function stats() {
-  $('owe').lastChild.textContent = owe;
-  $('due').lastChild.textContent = due;
+  $('owe').querySelector('b').textContent = owe;
+  $('due').querySelector('b').textContent = due;
 }
 
 // Фон и бутылки живут в одних координатах (пиксели картинки 756×1344), поэтому бутылки всегда стоят на полках.
@@ -201,12 +236,12 @@ function layout() {
   app.style.width = W + 'px';
   app.style.height = vh + 'px';
   Object.assign($('bg').style, { width: 756 * u + 'px', height: 1344 * u + 'px', left: (W - 756 * u) / 2 + 'px' });
-  Object.assign($('sign').style, { top: 46 * u + 'px', fontSize: Math.min(Math.max(15, 34 * u), W / 20.5) + 'px', padding: 13 * u + 'px ' + 22 * u + 'px' });
+  $('sign').style.width = Math.min(W - 108, 480 * u) + 'px';
   $('tabs').style.top = 196 * u + 'px';
   $('dots').style.top = Math.max(196 * u + 41, 282 * u) + 'px';
   Object.assign($('hint').style, { top: counterBase - 90 * u + 'px' });
-  $('owe').style.cssText = 'left:12px;top:' + (counterBase - 62) + 'px';
-  $('due').style.cssText = 'right:12px;top:' + (counterBase - 62) + 'px';
+  $('owe').style.cssText = 'left:14px;top:' + (counterBase - 64) + 'px';
+  $('due').style.cssText = 'right:14px;top:' + (counterBase - 64) + 'px';
   render();
   renderCounter(false);
 }
@@ -361,14 +396,55 @@ function play(stake) {
   if (inTelegram) tg.sendData(JSON.stringify(request));
   else sheet('Это предпросмотр', 'Стол накрывается только из бота.', []);
 }
-$('cards').onclick = () => needPartner(() => {
-  const options = chosen ? [['На кону: ' + chosen.name + ' ' + chosen.size, () => play(chosen), true]] : [];
-  options.push(['Играть просто так', () => play(null)]);
-  sheet('Дурак', chosen ? 'На что играем?' : 'Чтобы играть на напиток, сначала выбери бутылку на полке.', options);
-});
+// Ставку выбирают прямо здесь из всего каталога; бутылка с полки уже отмечена.
+function chooseStake() {
+  let stake = chosen;
+  const box = document.createElement('div');
+  const cats = el('div', 'cats', box), tiles = el('div', 'tiles', box), start = el('button', 'on', box);
+  const paint = () => {
+    start.textContent = stake ? 'Играть на: ' + stake.name + ' ' + stake.size : 'Выбери, на что играем';
+    start.disabled = !stake;
+  };
+  const show = c => {
+    [...cats.children].forEach((b, i) => b.classList.toggle('sel', i === c));
+    tiles.textContent = '';
+    tiles.scrollTop = 0;
+    window.BAR[c].items.forEach(drink => {
+      const tile = el('button', stake === drink ? 'sel' : '', tiles);
+      tile.dataset.sound = 'clink';
+      const img = el('img', '', tile);
+      img.src = 'img/' + drink.id + '.png';
+      img.alt = '';
+      img.style.filter = 'brightness(' + window.BAR[c].glow + ')';
+      el('span', '', tile).textContent = drink.name;
+      el('small', '', tile).textContent = drink.size;
+      tile.onclick = () => {
+        stake = drink;
+        [...tiles.children].forEach(t => t.classList.toggle('sel', t === tile));
+        paint();
+      };
+    });
+  };
+  window.BAR.forEach((cat, c) => {
+    const b = el('button', '', cats);
+    b.textContent = cat.tab;
+    b.dataset.sound = 'knock';
+    b.onclick = () => show(c);
+  });
+  start.dataset.sound = 'deal';
+  start.onclick = () => { $('pick').classList.remove('show'); play(stake); };
+  show(Math.max(0, window.BAR.findIndex(cat => cat.items.includes(stake))));
+  paint();
+  sheet('Дурак', 'На что играем? Кто проиграл, тот и должен.', [['Свободная игра', () => play(null)]], box);
+}
+$('cards').onclick = () => needPartner(chooseStake);
 $('cheers').onclick = () => { clearTimeout(window.autoSend); deliver(); };
 
 Sound.mount($('app'));
+// Вывеска покачивается при входе и если её тронуть.
+const swing = () => { const v = $('sign').firstElementChild; v.classList.remove('swing'); void v.getBoundingClientRect(); v.classList.add('swing'); };
+$('sign').addEventListener('click', swing);
+swing();
 paintPartner();
 stats();
 layout();
